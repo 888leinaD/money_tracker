@@ -3,35 +3,65 @@ import type { LucideIcon } from 'lucide-react-native';
 import HandCoins from 'lucide-react-native/icons/hand-coins';
 import List from 'lucide-react-native/icons/list';
 import Menu from 'lucide-react-native/icons/menu';
+import Repeat from 'lucide-react-native/icons/repeat';
 import Settings from 'lucide-react-native/icons/settings';
 import Shapes from 'lucide-react-native/icons/shapes';
 import Tag from 'lucide-react-native/icons/tag';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSideMenu } from '@/lib/side-menu-store';
 import { useTheme } from '@/theme/theme';
 
 import { AppText } from './app-text';
 import { IconButton } from './icon-button';
 
 const items: { label: string; detail: string; Icon: LucideIcon; href: Href }[] = [
-  { label: 'Transactions', detail: 'Search and filter everything', Icon: List, href: '/transactions' },
-  { label: 'Lending', detail: 'Who owes whom', Icon: HandCoins, href: '/lending' },
-  { label: 'Categories', detail: 'Names, icons and colours', Icon: Shapes, href: '/categories' },
-  { label: 'Tags', detail: 'Rename, merge and delete', Icon: Tag, href: '/tags' },
-  { label: 'Settings', detail: 'Appearance and data', Icon: Settings, href: '/profile' },
+  {
+    label: 'Transactions',
+    detail: 'Search and filter everything',
+    Icon: List,
+    href: '/transactions',
+  },
+  {
+    label: 'Lending',
+    detail: 'Who owes whom',
+    Icon: HandCoins,
+    href: '/lending',
+  },
+  { label: 'Recurring', detail: 'Rent, salary, subscriptions', Icon: Repeat, href: '/recurring' },
+  {
+    label: 'Categories',
+    detail: 'Names, icons and colours',
+    Icon: Shapes,
+    href: '/categories',
+  },
+  {
+    label: 'Tags',
+    detail: 'Rename, merge and delete',
+    Icon: Tag,
+    href: '/tags',
+  },
+  {
+    label: 'Settings',
+    detail: 'Appearance and data',
+    Icon: Settings,
+    href: '/profile',
+  },
 ];
 
 export function MenuButton() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <IconButton label="Menu" Icon={Menu} onPress={() => setOpen(true)} />
-      {open && <SideMenu onClosed={() => setOpen(false)} />}
-    </>
-  );
+  const setOpen = useSideMenu((s) => s.setOpen);
+  return <IconButton label="Menu" Icon={Menu} onPress={() => setOpen(true)} />;
+}
+
+/** Drawn once, near the root. Opened by the menu button or by swiping right on Home. */
+export function SideMenuHost() {
+  const { open, setOpen } = useSideMenu();
+  return open ? <SideMenu onClosed={() => setOpen(false)} /> : null;
 }
 
 /** Rolls out from the left and holds everything that is not in the bottom bar. */
@@ -55,8 +85,20 @@ function SideMenu({ onClosed }: { onClosed: () => void }) {
     }, duration);
   };
 
+  // Swiping left closes it again.
+  const swipe = usePanGesture({
+    runOnJS: true,
+    activeOffsetX: [-20, 20],
+    failOffsetY: [-16, 16],
+    onDeactivate: (event) => {
+      if (!event.canceled && (event.translationX < -60 || event.velocityX < -600)) close();
+    },
+  });
+
   const backdrop = useAnimatedStyle(() => ({ opacity: progress.value }));
-  const panel = useAnimatedStyle(() => ({ transform: [{ translateX: (progress.value - 1) * width }] }));
+  const panel = useAnimatedStyle(() => ({
+    transform: [{ translateX: (progress.value - 1) * width }],
+  }));
 
   return (
     <Modal
@@ -66,48 +108,64 @@ function SideMenu({ onClosed }: { onClosed: () => void }) {
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={() => close()}>
-      <View style={[{ flex: 1 }, theme.vars]}>
-        <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)' }, backdrop]}>
-          <Pressable accessibilityLabel="Close menu" onPress={() => close()} style={{ flex: 1 }} />
-        </Animated.View>
-        <Animated.View
-          style={[
-            {
-              width,
-              flex: 1,
-              backgroundColor: theme.colors.surface,
-              borderTopRightRadius: 28,
-              borderBottomRightRadius: 28,
-            },
-            panel,
-          ]}>
-          <ScrollView contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }}>
-            <AppText weight="strong" accessibilityRole="header" className="px-6 pb-4 text-2xl">
-              Money Tracker
-            </AppText>
-            {items.map(({ label, detail, Icon, href }) => (
-              <Pressable
-                key={label}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                onPress={() => close(href)}
-                className="mx-3 flex-row items-center gap-4 rounded-2xl px-3 py-3 active:bg-raised">
-                <View className="h-11 w-11 items-center justify-center rounded-xl bg-raised">
-                  <Icon color={theme.colors.accent} size={20} />
-                </View>
-                <View className="flex-1">
-                  <AppText weight="semi" className="text-base">
-                    {label}
-                  </AppText>
-                  <AppText tone="muted" className="text-sm">
-                    {detail}
-                  </AppText>
-                </View>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </Animated.View>
-      </View>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View style={[{ flex: 1 }, theme.vars]}>
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                inset: 0,
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+              },
+              backdrop,
+            ]}>
+            <Pressable accessibilityLabel="Close menu" onPress={() => close()} style={{ flex: 1 }} />
+          </Animated.View>
+          <GestureDetector gesture={swipe}>
+            <Animated.View
+              style={[
+                {
+                  width,
+                  flex: 1,
+                  backgroundColor: theme.colors.surface,
+                  borderTopRightRadius: 28,
+                  borderBottomRightRadius: 28,
+                },
+                panel,
+              ]}>
+              <ScrollView
+                contentContainerStyle={{
+                  paddingTop: insets.top + 24,
+                  paddingBottom: insets.bottom + 24,
+                }}>
+                <AppText weight="strong" accessibilityRole="header" className="px-6 pb-4 text-2xl">
+                  Money Tracker
+                </AppText>
+                {items.map(({ label, detail, Icon, href }) => (
+                  <Pressable
+                    key={label}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    onPress={() => close(href)}
+                    className="mx-3 flex-row items-center gap-4 rounded-2xl px-3 py-3 active:bg-raised">
+                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-raised">
+                      <Icon color={theme.colors.accent} size={20} />
+                    </View>
+                    <View className="flex-1">
+                      <AppText weight="semi" className="text-base">
+                        {label}
+                      </AppText>
+                      <AppText tone="muted" className="text-sm">
+                        {detail}
+                      </AppText>
+                    </View>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </Animated.View>
+          </GestureDetector>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

@@ -19,15 +19,18 @@ type Props = {
   /** Offers to create what was typed when nothing has exactly that name. */
   onCreate?: (text: string) => void;
   createLabel: (text: string) => string;
+  /** Shown while the search is empty, e.g. "New tag". Calls `onCreate` with an empty text. */
+  newLabel?: string;
 };
 
 /** Content of a `tall` sheet: a search bar above everything there is to choose from. */
-export function OptionList({ options, selectedIds, onPress, searchLabel, onCreate, createLabel }: Props) {
+export function OptionList({ options, selectedIds, onPress, searchLabel, onCreate, createLabel, newLabel }: Props) {
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const text = query.trim();
   const found = options.filter((option) => fold(option.label).includes(fold(text)));
   const canCreate = onCreate && text && !options.some((option) => fold(option.label) === fold(text));
+  const showNew = onCreate && newLabel && !text;
 
   return (
     <View style={{ flex: 1 }}>
@@ -40,17 +43,17 @@ export function OptionList({ options, selectedIds, onPress, searchLabel, onCreat
           onChangeText={setQuery}
         />
       </View>
-      {canCreate && (
+      {(canCreate || showNew) && (
         <Pressable
           accessibilityRole="button"
           onPress={() => {
-            onCreate(text);
+            onCreate?.(text);
             setQuery('');
           }}
           className="mx-5 min-h-14 flex-row items-center gap-3 active:opacity-60">
           <Plus color={colors.accent} size={20} />
           <AppText weight="medium" tone="accent" className="flex-1 text-base">
-            {createLabel(text)}
+            {canCreate ? createLabel(text) : newLabel}
           </AppText>
         </Pressable>
       )}

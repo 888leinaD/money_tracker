@@ -97,6 +97,7 @@ export function CategoryPicker({ title, kind, selectedIds, onToggle, multiple }:
             }}
             onCreate={kind && create}
             createLabel={(text) => `Create "${text}"`}
+            newLabel="New category"
           />
         )}
       </Sheet>

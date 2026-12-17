@@ -34,11 +34,11 @@ function groupByDay(items: TransactionItem[]) {
 
 /** Every transaction, with search, dates and the shared category and tag filter. */
 export default function TransactionsScreen() {
-  const params = useLocalSearchParams<{ filter?: string }>();
+  const params = useLocalSearchParams<{ filter?: string; q?: string }>();
   const insets = useSafeAreaInsets();
   const money = useMoney();
   const [filter, setFilter] = useState<Filter>(() => decodeFilter(params.filter));
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(params.q ?? '');
   const items = useDbQuery(() => getTransactions(filter), [encodeFilter(filter)]);
 
   const found = useMemo(() => {
@@ -87,11 +87,7 @@ export default function TransactionsScreen() {
               value={query}
               onChangeText={setQuery}
             />
-            <FilterBar
-              value={filter}
-              kind={filter.kind}
-              onChange={(labels) => setFilter({ ...filter, ...labels })}
-            />
+            <FilterBar value={filter} kind={filter.kind} onChange={(labels) => setFilter({ ...filter, ...labels })} />
             <Segmented
               options={[
                 { value: 'all', label: 'All' },
@@ -117,7 +113,9 @@ export default function TransactionsScreen() {
                 onPress={() =>
                   setFilter({
                     ...filter,
-                    ...(filter.from ? { from: undefined, to: undefined } : customRange(addDays(new Date(), -29), new Date())),
+                    ...(filter.from
+                      ? { from: undefined, to: undefined }
+                      : customRange(addDays(new Date(), -29), new Date())),
                   })
                 }
               />

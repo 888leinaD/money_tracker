@@ -21,7 +21,7 @@ const SLOTS = 5;
 
 const tabs: Record<string, { label: string; Icon: typeof House }> = {
   index: { label: 'Home', Icon: House },
-  insights: { label: 'Insights', Icon: ChartPie },
+  analysis: { label: 'Analysis', Icon: ChartPie },
   budgets: { label: 'Budgets', Icon: Target },
   profile: { label: 'Profile', Icon: User },
 };

@@ -1,6 +1,6 @@
 import type { Kind } from '@/db/schema';
 
-/** What to look at. Budgets, Insights and the transaction list all use this one shape. */
+/** What to look at. Budgets, Analysis and the transaction list all use this one shape. */
 export type Filter = {
   categoryIds: number[];
   tagIds: number[];

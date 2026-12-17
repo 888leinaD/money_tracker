@@ -8,7 +8,9 @@ import {
   budgets,
   budgetTags,
   categories,
+  recurring,
   tags,
+  transactionItems,
   transactions,
   transactionTags,
   type Category,
@@ -129,10 +131,12 @@ export function deleteCategory(category: Category) {
       .from(categories)
       .where(and(eq(categories.kind, category.kind), eq(categories.isFallback, true)))
       .get()!;
-    tx.update(transactions)
+    tx.update(transactions).set({ categoryId: fallback.id }).where(eq(transactions.categoryId, category.id)).run();
+    tx.update(transactionItems)
       .set({ categoryId: fallback.id })
-      .where(eq(transactions.categoryId, category.id))
+      .where(eq(transactionItems.categoryId, category.id))
       .run();
+    tx.update(recurring).set({ categoryId: fallback.id }).where(eq(recurring.categoryId, category.id)).run();
     tx.delete(budgets).where(inArray(budgets.id, orphans)).run();
     tx.delete(budgetCategories).where(eq(budgetCategories.categoryId, category.id)).run();
     tx.delete(categories).where(eq(categories.id, category.id)).run();

@@ -43,12 +43,10 @@ export default function BudgetScreen() {
         actions={
           <>
             <IconButton
-              label="See in Insights"
+              label="See in Analysis"
               Icon={ChartColumn}
-              // The timestamp makes Insights start over, even for the same budget.
-              onPress={() =>
-                router.navigate({ pathname: '/insights', params: { budget: id, offset, at: Date.now() } })
-              }
+              // The timestamp makes Analysis start over, even for the same budget.
+              onPress={() => router.navigate({ pathname: '/analysis', params: { budget: id, offset, at: Date.now() } })}
             />
             <IconButton
               label="Edit budget"

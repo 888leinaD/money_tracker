@@ -11,6 +11,9 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import { SideMenuHost } from '@/components/side-menu';
 
 import { useDatabaseReady } from '@/db/use-database-ready';
 import { useTheme } from '@/theme/theme';
@@ -42,15 +45,23 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <View style={[{ flex: 1, backgroundColor: theme.colors.bg }, theme.vars]}>
-      <StatusBar style={theme.isDark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="add" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="budget/edit" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="loan/edit" options={{ presentation: 'modal' }} />
-      </Stack>
-    </View>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* NativeWind's theme variables only work on its own wrapped View. */}
+      <View style={[{ flex: 1, backgroundColor: theme.colors.bg }, theme.vars]}>
+        <StatusBar style={theme.isDark ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: theme.colors.bg },
+          }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="add" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="budget/edit" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="loan/edit" options={{ presentation: 'modal' }} />
+        </Stack>
+        <SideMenuHost />
+      </View>
+    </GestureHandlerRootView>
   );
 }

@@ -32,12 +32,29 @@ Status: ✅ built · 🟡 partly built · ⬜ not built
 - Tapping a transaction opens the same form for editing, with Delete at the bottom.
 - Advanced options also holds a free-text note.
 
+**Items: one transaction, several categories** (✅ by hand, receipt scanning later)
+
+One shop visit is one transaction, but the things in it can belong to different categories.
+
+> Friday, shop with a friend, €24.80 · beer → Alcohol, chips → Food, water → Food
+
+- A transaction can be split into items. Each has a name, an amount and its own category.
+- Whatever the items don't cover stays in the transaction's own category.
+- Analysis and category budgets count each item in its own category. Tags and the place belong to the whole transaction.
+- Later, receipt scanning fills in the items automatically ("unpack transaction").
+
+**Recurring** (✅)
+
+- A new transaction can repeat weekly, monthly or yearly (Advanced options → Repeat). Each one is added on its date.
+- A monthly repeat on the 31st lands on the last day of shorter months.
+- The Recurring page in the side menu changes the amount of future ones, or stops the repeat. Past ones stay.
+
 ## 3. Categories
 
 **In the transaction form** (✅)
 
 - Show only some categories, not all of them.
-- A **+** button at the end of the row creates a new category.
+- A **New** button at the end of the row creates a new category. Show all has one too.
 - A **Show all** button opens another layer with every category and a search bar.
 
 ```
@@ -62,6 +79,7 @@ A category says **what** the money went on. Tags say anything else about it: who
 Tags are used for filtering, for stats, and for budgets (next section).
 
 - Tags have their own page in the side menu.
+- Like categories: a New button in the form and in Show all.
 - *Suggestion:* that page is where tags are renamed, merged and deleted.
 
 ## 5. Budgets
@@ -112,7 +130,7 @@ Lumen Cinema                        -€18.00
 - On top is the budget slider, showing how much is used.
 - Under it are the transactions that count in this budget, so the budget works as a category and tag filter.
 - An edit button changes the budget.
-- A graph button opens Insights with the same categories and tags already selected (see section 8).
+- A graph button opens Analysis with the same categories and tags already selected (see section 8).
 - *Suggestion:* tapping a transaction here opens it for editing.
 - *Suggestion:* the default budget has the same screen. Its limit can be edited, but it cannot be given categories or tags.
 
@@ -135,9 +153,10 @@ Lumen Cinema                        -€18.00
 
 ## 7. Navigation
 
-- ✅ **Bottom bar:** floating, with Home, Insights, +, Budgets and Profile.
+- ✅ **Bottom bar:** floating, with Home, Analysis, +, Budgets and Profile.
 - ✅ **Side menu:** slides out from the left and holds everything that does not belong in the bottom bar. It contains Lending, Categories and Tags, and other ideas will follow.
-- *Suggestion:* open it with a menu button at the top left of every main screen (built), or by swiping from the left edge (not built).
+- Opens with the menu button, or by swiping right on Home. Swiping left closes it.
+- ✅ Swiping left and right moves between the bottom bar's tabs.
 - *Suggestion:* it could also hold backup and export, and settings.
 
 ## 8. Filtering and stats
@@ -147,15 +166,16 @@ Lumen Cinema                        -€18.00
 - A full list of transactions.
 - Filter by category, tags, dates and place.
 
-**Insights** (✅)
+**Analysis** (✅)
 
 - Works like budgets, with a combination of categories and tags, but shows more stats and graphs.
-- The graph button on a budget screen opens Insights with that budget's categories and tags filled in.
+- The graph button on a budget screen opens Analysis with that budget's categories and tags filled in.
 - *Suggestion:* it receives the budget's time window and limit too, so a graph can show spending against the limit.
 - *Suggestion:* once there, the filter can be changed freely without changing the budget.
+- ✅ Each breakdown (category, tag, place) shows its top 3 and Show more. Tapping its title opens a full screen; categories get a pie chart there. Tags get no pie, because one transaction can have several tags.
 - *Suggestion:* first graphs: spending over time, split by category, split by tag, top places, and comparison with the previous period.
 
-**One shared filter.** *Suggestion:* budgets, Insights and the transaction list all use the same filter (categories, tags, dates) in the code. That makes passing a filter from a budget to Insights simple, and the numbers always agree.
+**One shared filter.** *Suggestion:* budgets, Analysis and the transaction list all use the same filter (categories, tags, dates) in the code. That makes passing a filter from a budget to Analysis simple, and the numbers always agree.
 
 ## 9. Currency
 
@@ -175,15 +195,16 @@ Lumen Cinema                        -€18.00
 2. ✅ **Category picker:** short list, +, Show all with search.
 3. ✅ **Budgets:** the shared filter, many budgets, the budget screen and editing.
 4. ✅ **Full transaction list** with filters.
-5. ✅ **Insights,** including the graph button on budget screens.
+5. ✅ **Analysis,** including the graph button on budget screens.
 6. ✅ **Side menu:** Categories, Tags and Lending.
 
 *Suggestion*, what to build next:
 
-7. **Backup and restore.** Data lives only on the phone, so losing the phone loses everything.
-8. **Recurring transactions** for rent, salary and subscriptions.
-9. **App lock** with fingerprint or face.
-10. **Receipt scanning** on the phone. It needs a build of our own, because Expo Go does not include text recognition.
+7. ✅ **Recurring transactions.**
+8. ✅ **Items** in a transaction, swiping between tabs, Analysis with pie chart.
+9. **Backup and restore.** Postponed by Daniel on 2026-12-17.
+10. **App lock** with fingerprint or face. Postponed by Daniel on 2026-12-17.
+11. **Receipt scanning** on the phone. It needs a build of our own, because Expo Go does not include text recognition.
 
 ## 12. Open questions
 

@@ -3,6 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { closeForm } from '@/components/form-screen';
 import { TransactionForm } from '@/components/transaction-form';
 import { addTransactions } from '@/db/queries';
+import { addRecurring } from '@/db/recurring';
 
 export default function AddScreen() {
   const { kind } = useLocalSearchParams<{ kind?: string }>();
@@ -11,8 +12,9 @@ export default function AddScreen() {
       heading="New transaction"
       saveLabel="Save transaction"
       initialKind={kind === 'income' ? 'income' : 'expense'}
-      onSave={(input) => {
-        addTransactions([input]);
+      onSave={(input, repeat) => {
+        if (repeat) addRecurring(input, repeat);
+        else addTransactions([input]);
         closeForm();
       }}
     />

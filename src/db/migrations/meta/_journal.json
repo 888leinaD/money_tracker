@@ -29,6 +29,13 @@
       "when": 1797370858710,
       "tag": "0003_budgets_and_loans",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797515125386,
+      "tag": "0004_recurring_and_items",
+      "breakpoints": true
     }
   ]
 }

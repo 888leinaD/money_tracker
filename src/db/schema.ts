@@ -28,11 +28,66 @@ export const transactions = sqliteTable(
       .notNull()
       .references(() => categories.id, { onDelete: 'restrict' }),
     occurredAt: integer('occurred_at', { mode: 'timestamp_ms' }).notNull(),
+    /** The repeat that created it. Stopping the repeat keeps the transaction. */
+    recurringId: integer('recurring_id').references(() => recurring.id, {
+      onDelete: 'set null',
+    }),
+  },
+  (t) => [index('transactions_occurred_at').on(t.occurredAt), index('transactions_category').on(t.categoryId)]
+);
+
+/**
+ * Parts of one transaction, e.g. the lines of a shop receipt, each in its own category.
+ * Whatever the items don't cover stays in the transaction's own category.
+ */
+export const transactionItems = sqliteTable(
+  'transaction_items',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    transactionId: integer('transaction_id')
+      .notNull()
+      .references(() => transactions.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    /** Whole cents, always positive. The sign comes from the transaction. */
+    amountCents: integer('amount_cents').notNull(),
+    categoryId: integer('category_id')
+      .notNull()
+      .references(() => categories.id, { onDelete: 'restrict' }),
   },
   (t) => [
-    index('transactions_occurred_at').on(t.occurredAt),
-    index('transactions_category').on(t.categoryId),
+    index('transaction_items_transaction').on(t.transactionId),
+    index('transaction_items_category').on(t.categoryId),
   ]
+);
+
+/** A transaction that comes back every week, month or year, such as rent or a salary. */
+export const recurring = sqliteTable('recurring', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  place: text(),
+  note: text(),
+  /** Signed whole cents, like a transaction. */
+  amountCents: integer('amount_cents').notNull(),
+  categoryId: integer('category_id')
+    .notNull()
+    .references(() => categories.id, { onDelete: 'restrict' }),
+  interval: text({ enum: ['week', 'month', 'year'] }).notNull(),
+  /** The first one. Later ones keep its weekday, day of the month and time. */
+  startsAt: integer('starts_at', { mode: 'timestamp_ms' }).notNull(),
+  /** How many have been added so far. The next one is number `count`, counting from 0. */
+  count: integer().notNull().default(0),
+});
+
+export const recurringTags = sqliteTable(
+  'recurring_tags',
+  {
+    recurringId: integer('recurring_id')
+      .notNull()
+      .references(() => recurring.id, { onDelete: 'cascade' }),
+    tagId: integer('tag_id')
+      .notNull()
+      .references(() => tags.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.recurringId, t.tagId] })]
 );
 
 export const tags = sqliteTable('tags', {
@@ -63,7 +118,9 @@ export const budgets = sqliteTable('budgets', {
   /** First and last day, only for a custom period. */
   startsAt: integer('starts_at', { mode: 'timestamp_ms' }),
   endsAt: integer('ends_at', { mode: 'timestamp_ms' }),
-  tagMatch: text('tag_match', { enum: ['any', 'all'] }).notNull().default('any'),
+  tagMatch: text('tag_match', { enum: ['any', 'all'] })
+    .notNull()
+    .default('any'),
   isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
 });
 
@@ -122,24 +179,70 @@ export const budgetRelations = relations(budgets, ({ many }) => ({
 }));
 
 export const budgetCategoryRelations = relations(budgetCategories, ({ one }) => ({
-  budget: one(budgets, { fields: [budgetCategories.budgetId], references: [budgets.id] }),
-  category: one(categories, { fields: [budgetCategories.categoryId], references: [categories.id] }),
+  budget: one(budgets, {
+    fields: [budgetCategories.budgetId],
+    references: [budgets.id],
+  }),
+  category: one(categories, {
+    fields: [budgetCategories.categoryId],
+    references: [categories.id],
+  }),
 }));
 
 export const budgetTagRelations = relations(budgetTags, ({ one }) => ({
-  budget: one(budgets, { fields: [budgetTags.budgetId], references: [budgets.id] }),
+  budget: one(budgets, {
+    fields: [budgetTags.budgetId],
+    references: [budgets.id],
+  }),
   tag: one(tags, { fields: [budgetTags.tagId], references: [tags.id] }),
 }));
 
-export const loanRelations = relations(loans, ({ many }) => ({ payments: many(loanPayments) }));
+export const loanRelations = relations(loans, ({ many }) => ({
+  payments: many(loanPayments),
+}));
 
 export const loanPaymentRelations = relations(loanPayments, ({ one }) => ({
   loan: one(loans, { fields: [loanPayments.loanId], references: [loans.id] }),
 }));
 
 export const transactionRelations = relations(transactions, ({ one, many }) => ({
-  category: one(categories, { fields: [transactions.categoryId], references: [categories.id] }),
+  category: one(categories, {
+    fields: [transactions.categoryId],
+    references: [categories.id],
+  }),
   transactionTags: many(transactionTags),
+  items: many(transactionItems),
+  recurring: one(recurring, {
+    fields: [transactions.recurringId],
+    references: [recurring.id],
+  }),
+}));
+
+export const transactionItemRelations = relations(transactionItems, ({ one }) => ({
+  transaction: one(transactions, {
+    fields: [transactionItems.transactionId],
+    references: [transactions.id],
+  }),
+  category: one(categories, {
+    fields: [transactionItems.categoryId],
+    references: [categories.id],
+  }),
+}));
+
+export const recurringRelations = relations(recurring, ({ one, many }) => ({
+  category: one(categories, {
+    fields: [recurring.categoryId],
+    references: [categories.id],
+  }),
+  recurringTags: many(recurringTags),
+}));
+
+export const recurringTagRelations = relations(recurringTags, ({ one }) => ({
+  recurring: one(recurring, {
+    fields: [recurringTags.recurringId],
+    references: [recurring.id],
+  }),
+  tag: one(tags, { fields: [recurringTags.tagId], references: [tags.id] }),
 }));
 
 export const transactionTagRelations = relations(transactionTags, ({ one }) => ({
@@ -153,4 +256,5 @@ export const transactionTagRelations = relations(transactionTags, ({ one }) => (
 export type Category = typeof categories.$inferSelect;
 export type Kind = Category['kind'];
 export type Tag = typeof tags.$inferSelect;
+export type Interval = (typeof recurring.$inferSelect)['interval'];
 export type LoanDirection = (typeof loans.$inferSelect)['direction'];

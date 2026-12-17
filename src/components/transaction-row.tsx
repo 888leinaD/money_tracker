@@ -30,6 +30,8 @@ export function TransactionRow({ item, hideDay }: Props) {
         <AppText tone="muted" numberOfLines={1} className="text-sm">
           {hideDay ? timeLabel(item.occurredAt) : dayLabel(item.occurredAt)}
           {item.place && ` · ${item.category.name}`}
+          {item.items.length > 0 && ` · ${item.items.length} ${item.items.length === 1 ? 'item' : 'items'}`}
+          {item.recurringId !== null && ' · repeats'}
         </AppText>
         {item.tags.length > 0 && (
           <AppText tone="accent" weight="medium" numberOfLines={1} className="text-xs">

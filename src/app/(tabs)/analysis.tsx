@@ -1,11 +1,12 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BudgetProgress } from '@/components/budget-card';
-import { CategoryIcon } from '@/components/category-icon';
-import { RankBars, TimeBars, type BarRow } from '@/components/charts';
+import { breakdownRows, openBreakdown, openTransactions, type BreakdownBy } from '@/components/breakdown';
+import { RankBars, TimeBars } from '@/components/charts';
 import { DateRangeFields } from '@/components/date-range-fields';
 import { FilterBar } from '@/components/filter-bar';
 import type { LabelFilter } from '@/components/filter-fields';
@@ -22,17 +23,22 @@ import { addDays } from '@/lib/dates';
 import { emptyFilter, encodeFilter, type Filter } from '@/lib/filter';
 import { useMoney } from '@/lib/money';
 import { contains, customRange, periodRange, previousRange, rangeLabel, type Period } from '@/lib/period';
-import { rankBy, sumAbsolute, toBuckets } from '@/lib/stats';
+import { sumAbsolute, toBuckets } from '@/lib/stats';
+import { useTheme } from '@/theme/theme';
 
-const TOP = 6;
+const TOP = 3;
 
-export default function InsightsScreen() {
-  const params = useLocalSearchParams<{ budget?: string; offset?: string; at?: string }>();
+export default function AnalysisScreen() {
+  const params = useLocalSearchParams<{
+    budget?: string;
+    offset?: string;
+    at?: string;
+  }>();
   // Coming from a budget starts over with that budget's filter.
-  return <Insights key={params.at ?? ''} budgetId={params.budget} startOffset={Number(params.offset ?? 0)} />;
+  return <Analysis key={params.at ?? ''} budgetId={params.budget} startOffset={Number(params.offset ?? 0)} />;
 }
 
-function Insights({ budgetId, startOffset }: { budgetId?: string; startOffset: number }) {
+function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: number }) {
   const money = useMoney();
   const [budget, setBudget] = useState<Budget | undefined>(() => (budgetId ? getBudget(Number(budgetId)) : undefined));
   const [labels, setLabels] = useState<LabelFilter>(() => {
@@ -50,14 +56,21 @@ function Insights({ budgetId, startOffset }: { budgetId?: string; startOffset: n
   const now = new Date();
   // While a period is still running, compare it with the same part of the one before.
   const running = contains(range, now);
-  const elapsed = new Date(Math.min(before.from.getTime() + (now.getTime() - range.from.getTime()), before.to.getTime()));
+  const elapsed = new Date(
+    Math.min(before.from.getTime() + (now.getTime() - range.from.getTime()), before.to.getTime())
+  );
   const filter: Filter = { ...labels, kind, ...range };
-  const beforeFilter: Filter = { ...labels, kind, from: before.from, to: running ? elapsed : before.to };
+  const beforeFilter: Filter = {
+    ...labels,
+    kind,
+    from: before.from,
+    to: running ? elapsed : before.to,
+  };
 
   const data = useDbQuery(
     async () => ({
       items: await getTransactions(filter),
-      previous: sumAbsolute(await getTransactions(beforeFilter)),
+      previous: sumAbsolute(await getTransactions(beforeFilter), labels.categoryIds),
       tags: await getTags(),
       range,
     }),
@@ -74,12 +87,10 @@ function Insights({ budgetId, startOffset }: { budgetId?: string; startOffset: n
     setOffset(0);
     setBudget(undefined);
   };
-  const openList = (change: Partial<Filter>) =>
-    router.push({ pathname: '/transactions', params: { filter: encodeFilter({ ...filter, ...change }) } });
 
   const label = rangeLabel(period, offset, range);
   return (
-    <Screen title="Insights">
+    <Screen title="Analysis">
       <Segmented
         options={[
           { value: 'expense', label: 'Spending' },
@@ -129,32 +140,14 @@ function Insights({ budgetId, startOffset }: { budgetId?: string; startOffset: n
   );
 
   function renderResults({ items, previous, tags, range: dataRange }: NonNullable<typeof data>) {
-    const total = sumAbsolute(items);
+    const total = sumAbsolute(items, labels.categoryIds);
     const difference = total - previous;
     const unit = period === 'custom' ? 'period' : period;
-    const toRows = <T,>(ranks: { key: string; value: T; cents: number }[], toRow: (value: T) => Omit<BarRow, 'key' | 'cents'>) =>
-      ranks.slice(0, TOP).map(({ key, value, cents }): BarRow => ({ key, cents, ...toRow(value) }));
-
-    const categoryRows = toRows(
-      rankBy(items, (item) => [{ key: String(item.categoryId), value: item.category }]),
-      (category) => ({
-        label: category.name,
-        icon: <CategoryIcon icon={category.icon} color={category.color} />,
-        onPress: () => openList({ categoryIds: [category.id] }),
-      })
-    );
-    const tagRows = toRows(
-      rankBy(items, (item) => item.tags.map((tag) => ({ key: tag, value: tag }))),
-      (tag) => ({
-        label: `#${tag}`,
-        onPress: () => {
-          const id = tags.find((t) => t.name === tag)?.id;
-          // Keeps the tags already filtered on, and narrows down to this one.
-          if (id) openList({ tagIds: [...new Set([...(labels.tagMatch === 'all' ? labels.tagIds : []), id])] });
-        },
-      })
-    );
-    const placeRanks = rankBy(items, (item) => (item.place ? [{ key: item.place, value: item.place }] : []));
+    const rowsFor = (by: BreakdownBy) => breakdownRows(by, items, filter, tags);
+    const categoryRows = rowsFor('category');
+    const tagRows = rowsFor('tag');
+    const placeRows = rowsFor('place');
+    const more = (by: BreakdownBy) => () => openBreakdown(by, filter, label);
 
     return (
       <>
@@ -185,34 +178,29 @@ function Insights({ budgetId, startOffset }: { budgetId?: string; startOffset: n
         ) : (
           <>
             <ChartCard title="Over time">
-              <TimeBars key={encodeFilter(filter)} buckets={toBuckets(dataRange, items)} />
+              <TimeBars key={encodeFilter(filter)} buckets={toBuckets(dataRange, items, labels.categoryIds)} />
             </ChartCard>
-            <ChartCard title="By category">
-              <RankBars rows={categoryRows} total={total} />
+            <ChartCard title="By category" count={categoryRows.length} onMore={more('category')}>
+              <RankBars rows={categoryRows.slice(0, TOP)} total={total} />
             </ChartCard>
             {tagRows.length > 0 && (
               <ChartCard
                 title="By tag"
+                count={tagRows.length}
+                onMore={more('tag')}
                 note="A transaction with several tags counts for each of them, so these can add up to more than 100%.">
-                <RankBars rows={tagRows} total={total} />
+                <RankBars rows={tagRows.slice(0, TOP)} total={total} />
               </ChartCard>
             )}
-            {placeRanks.length > 0 && (
-              <ChartCard title="Top places">
-                {placeRanks.slice(0, TOP).map(({ key, cents }) => (
-                  <View key={key} className="flex-row justify-between gap-3 py-2">
-                    <AppText numberOfLines={1} className="flex-1 text-sm">
-                      {key}
-                    </AppText>
-                    <AppText className="text-sm">{money(cents)}</AppText>
-                  </View>
-                ))}
+            {placeRows.length > 0 && (
+              <ChartCard title="Top places" count={placeRows.length} onMore={more('place')}>
+                <RankBars rows={placeRows.slice(0, TOP)} total={total} />
               </ChartCard>
             )}
             <View className="items-center py-2">
               <TextLink
                 label={`See ${items.length === 1 ? 'the transaction' : `all ${items.length} transactions`}`}
-                onPress={() => openList({})}
+                onPress={() => openTransactions(filter)}
               />
             </View>
           </>
@@ -222,17 +210,40 @@ function Insights({ budgetId, startOffset }: { budgetId?: string; startOffset: n
   }
 }
 
-function ChartCard({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+type ChartCardProps = {
+  title: string;
+  note?: string;
+  /** How many rows there are in total. More than TOP shows "Show more". */
+  count?: number;
+  /** Opens the full breakdown. Makes the title tappable too. */
+  onMore?: () => void;
+  children: ReactNode;
+};
+
+function ChartCard({ title, note, count = 0, onMore, children }: ChartCardProps) {
+  const { colors } = useTheme();
   return (
     <Card>
-      <AppText weight="semi" accessibilityRole="header" className="pb-2 text-lg">
-        {title}
-      </AppText>
+      <Pressable
+        accessibilityRole={onMore ? 'button' : 'header'}
+        disabled={!onMore}
+        onPress={onMore}
+        className="flex-row items-center justify-between pb-2 active:opacity-60">
+        <AppText weight="semi" className="text-lg">
+          {title}
+        </AppText>
+        {onMore && <ChevronRight color={colors.muted} size={20} />}
+      </Pressable>
       {children}
       {note && (
         <AppText tone="muted" className="pt-2 text-xs">
           {note}
         </AppText>
+      )}
+      {onMore && count > TOP && (
+        <View className="items-start pt-2">
+          <TextLink label={`Show more (${count - TOP})`} onPress={onMore} />
+        </View>
       )}
     </Card>
   );
