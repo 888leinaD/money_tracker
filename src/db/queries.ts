@@ -1,0 +1,124 @@
+import { and, count, desc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
+
+import type { Filter } from '@/lib/filter';
+import { periodRange } from '@/lib/period';
+import { normalizeTag } from '@/lib/text';
+
+import { db } from './client';
+import { getLoans, loanEffect } from './loans';
+import { tags, transactions, transactionTags } from './schema';
+
+const amount = transactions.amountCents;
+
+function matches(filter: Filter) {
+  const tagged =
+    filter.tagIds.length > 0
+      ? db
+          .select({ id: transactionTags.transactionId })
+          .from(transactionTags)
+          .where(inArray(transactionTags.tagId, filter.tagIds))
+          .groupBy(transactionTags.transactionId)
+          .having(gte(count(), filter.tagMatch === 'all' ? filter.tagIds.length : 1))
+      : undefined;
+  return and(
+    filter.categoryIds.length > 0 ? inArray(transactions.categoryId, filter.categoryIds) : undefined,
+    tagged && inArray(transactions.id, tagged),
+    filter.kind === 'expense' ? lt(amount, 0) : undefined,
+    filter.kind === 'income' ? gte(amount, 0) : undefined,
+    filter.from && gte(transactions.occurredAt, filter.from),
+    filter.to && lt(transactions.occurredAt, filter.to)
+  );
+}
+
+export async function getSpent(filter: Filter) {
+  const [row] = await db
+    .select({ spent: sql<number>`coalesce(-sum(${amount}), 0)` })
+    .from(transactions)
+    .where(matches({ ...filter, kind: 'expense' }));
+  return row.spent;
+}
+
+/** Balance including money lent and borrowed, and what it was when this month started. */
+export async function getSummary() {
+  const monthStart = periodRange('month').from;
+  const [row] = await db
+    .select({
+      now: sql<number>`coalesce(sum(${amount}), 0)`,
+      before: sql<number>`coalesce(sum(case when ${lt(transactions.occurredAt, monthStart)} then ${amount} end), 0)`,
+    })
+    .from(transactions);
+  const loans = await getLoans();
+  const onLoan = loanEffect(loans);
+  return { balance: row.now + onLoan, balanceBefore: row.before + loanEffect(loans, monthStart), onLoan };
+}
+
+const withDetails = { category: true, transactionTags: { with: { tag: true } } } as const;
+
+const flattenTags = <T extends { transactionTags: { tag: { name: string } }[] }>({
+  transactionTags: links,
+  ...row
+}: T) => ({ ...row, tags: links.map((link) => link.tag.name) });
+
+/** Newest first. */
+export async function getTransactions(filter: Filter, limit?: number) {
+  const rows = await db.query.transactions.findMany({
+    with: withDetails,
+    where: matches(filter),
+    orderBy: [desc(transactions.occurredAt), desc(transactions.id)],
+    limit,
+  });
+  return rows.map(flattenTags);
+}
+
+export type TransactionItem = Awaited<ReturnType<typeof getTransactions>>[number];
+
+export function getTransaction(id: number) {
+  const row = db.query.transactions
+    .findFirst({ with: withDetails, where: eq(transactions.id, id) })
+    .sync();
+  return row && flattenTags(row);
+}
+
+export type TransactionInput = {
+  place: string | null;
+  note: string | null;
+  amountCents: number;
+  categoryId: number;
+  occurredAt: Date;
+  tags: string[];
+};
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+function linkTags(tx: Tx, transactionId: number, rawTags: string[]) {
+  const names = [...new Set(rawTags.map(normalizeTag).filter(Boolean))];
+  if (names.length === 0) return;
+  tx.insert(tags).values(names.map((name) => ({ name }))).onConflictDoNothing().run();
+  const found = tx.select({ id: tags.id }).from(tags).where(inArray(tags.name, names)).all();
+  tx.insert(transactionTags)
+    .values(found.map((tag) => ({ transactionId, tagId: tag.id })))
+    .run();
+}
+
+export function addTransactions(items: TransactionInput[]) {
+  db.transaction((tx) => {
+    for (const { tags: rawTags, ...values } of items) {
+      const { id } = tx.insert(transactions).values(values).returning({ id: transactions.id }).get();
+      linkTags(tx, id, rawTags);
+    }
+  });
+}
+
+export function updateTransaction(id: number, { tags: rawTags, ...values }: TransactionInput) {
+  db.transaction((tx) => {
+    tx.update(transactions).set(values).where(eq(transactions.id, id)).run();
+    tx.delete(transactionTags).where(eq(transactionTags.transactionId, id)).run();
+    linkTags(tx, id, rawTags);
+  });
+}
+
+export const deleteTransaction = (id: number) =>
+  void db.delete(transactions).where(eq(transactions.id, id)).run();
+
+/** Keeps categories, tags and budgets, which are the user's setup rather than their records. */
+export const deleteAllTransactions = () => void db.delete(transactions).run();
