@@ -5,8 +5,8 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BudgetProgress } from '@/components/budget-card';
-import { breakdownRows, openBreakdown, openTransactions, toSlices, type BreakdownBy } from '@/components/breakdown';
-import { Donut, RankBars, TimeBars, type BarRow } from '@/components/charts';
+import { breakdownRows, openBreakdown, openTransactions, type BreakdownBy } from '@/components/breakdown';
+import { RankBars, TimeBars, type BarRow } from '@/components/charts';
 import { DateRangeFields } from '@/components/date-range-fields';
 import { FilterBar } from '@/components/filter-bar';
 import type { LabelFilter } from '@/components/filter-fields';
@@ -181,10 +181,11 @@ function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: n
             <ChartCard title="Over time">
               <TimeBars key={encodeFilter(filter)} buckets={toBuckets(dataRange, items, labels.categoryIds)} />
             </ChartCard>
-            <ChartCard title="By category" count={categoryRows.length} onMore={more('category')}>
-              <View className="pb-4">
-                <Donut slices={toSlices(categoryRows)} total={categoryRows.reduce((sum, row) => sum + row.cents, 0)} />
-              </View>
+            <ChartCard
+              title="By category"
+              count={categoryRows.length}
+              onMore={more('category')}
+              fewLabel="Show pie chart">
               <RankBars rows={categoryRows.slice(0, TOP)} total={total} />
             </ChartCard>
             <CompareCard
@@ -232,10 +233,12 @@ type ChartCardProps = {
   count?: number;
   /** Opens the full breakdown. Makes the title tappable too. */
   onMore?: () => void;
+  /** A link shown even when there are TOP rows or fewer, for a screen worth opening anyway. */
+  fewLabel?: string;
   children: ReactNode;
 };
 
-function ChartCard({ title, note, count = 0, onMore, children }: ChartCardProps) {
+function ChartCard({ title, note, count = 0, onMore, fewLabel, children }: ChartCardProps) {
   const { colors } = useTheme();
   return (
     <Card>
@@ -255,9 +258,9 @@ function ChartCard({ title, note, count = 0, onMore, children }: ChartCardProps)
           {note}
         </AppText>
       )}
-      {onMore && count > TOP && (
+      {onMore && (count > TOP || fewLabel) && (
         <View className="items-start pt-2">
-          <TextLink label={`Show more (${count - TOP})`} onPress={onMore} />
+          <TextLink label={count > TOP ? `Show more (${count - TOP})` : fewLabel!} onPress={onMore} />
         </View>
       )}
     </Card>

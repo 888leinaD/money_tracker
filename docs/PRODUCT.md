@@ -198,8 +198,7 @@ Lumen Cinema                        -€18.00
 - The graph button on a budget screen opens Analysis with that budget's categories and tags filled in.
 - *Suggestion:* it receives the budget's time window and limit too, so a graph can show spending against the limit.
 - *Suggestion:* once there, the filter can be changed freely without changing the budget.
-- ✅ Each breakdown (category, tag, place) shows its top 3 and Show more. Tapping its title opens a full screen. Tags get no pie, because one transaction can have several tags.
-- ✅ The By category card has a pie chart on Analysis itself too.
+- ✅ Each breakdown (category, tag, place) shows its top 3 and Show more. Tapping its title or Show more opens a full screen; By category's screen has the pie chart on top, with the categories under it. Tags get no pie, because one transaction can have several tags.
 - ✅ **Compared with last month** (or week, year): each category now and before, with the change. More spending shows red, less shows green. While a period is still running, it is compared with the same part of the one before.
 - *Suggestion:* first graphs: spending over time, split by category, split by tag, top places, and comparison with the previous period.
 
