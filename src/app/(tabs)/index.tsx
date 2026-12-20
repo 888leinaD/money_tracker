@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { BudgetCard } from '@/components/budget-card';
 import { Button } from '@/components/button';
+import { ClockCard } from '@/components/clock-card';
 import { IconButton } from '@/components/icon-button';
 import { Card, Screen } from '@/components/screen';
 import { TextLink } from '@/components/section';
@@ -22,6 +23,7 @@ import { useTheme } from '@/theme/theme';
 export default function HomeScreen() {
   const { isDark } = useTheme();
   const setTheme = useSettings((s) => s.setTheme);
+  const workEnabled = useSettings((s) => s.work.enabled);
   const summary = useDbQuery(getSummary);
   const budgets = useDbQuery(getBudgets);
   const recent = useDbQuery(() => getTransactions(emptyFilter, 8));
@@ -42,6 +44,7 @@ export default function HomeScreen() {
         />
       }>
       <BalanceCard {...summary} />
+      {workEnabled && <ClockCard showLink />}
       {monthly ? (
         <BudgetCard
           budget={monthly}

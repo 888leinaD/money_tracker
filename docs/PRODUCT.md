@@ -185,6 +185,17 @@ Lumen Cinema                        -€18.00
 - Import reads such a file. Transactions already in the app are skipped, and missing categories are created. Only Date, Amount and Category are required.
 - This is not the server backup, which Daniel wants as the last thing.
 
+**Work hours** (✅ v0.10, turned on in Settings; idea from a friend of Daniel's)
+
+- Off until turned on in Settings. Then it shows in the side menu, and a clock card on Home shows whether you're at work, with one Clock in / Clock out button.
+- **Two ways to track:** *Clock in and out* by hand, or *Automatic*, which fills in the usual hours on each workday once it starts. Automatic never fills in the past by itself, and a deleted day doesn't come back.
+- **Usual hours:** workdays, start, end and unpaid break. An end before the start is a night shift ending the next morning. The break comes off shifts of six hours or more.
+- **Reminders** (manual mode): a notification 10 minutes after the usual start if you haven't clocked in, and 15 minutes after the usual end if you're still clocked in. None on days off. Tapping one opens Work hours.
+- **Days off:** vacation, sick day, public holiday, or another day off. They don't count against the usual hours. Vacation days per year are set in the work settings, and the screen shows how many are left.
+- **Stats per month:** hours worked, overtime or hours short against the usual hours so far, days worked, average day, usual start and end times, and what the hours earned if an hourly pay is set. A bar per day, and a comparison with last month (up to the same day).
+- **Every day can be edited:** tap a day to change its hours, add hours, or mark it as a day off. Each month exports as a CSV, for example for an employer.
+- *Idea for later:* **invoices** for income. A Create invoice button opens a form, and the app makes the invoice. Daniel's idea, not started.
+
 ## 8. Filtering and stats
 
 ✅ Because every transaction has a category and tags, the user can filter well and get great stats.
@@ -234,8 +245,9 @@ Lumen Cinema                        -€18.00
 10. **App lock** with fingerprint or face. Postponed by Daniel on 2026-12-17.
 11. ✅ **Version 0.9:** favourites, goals, currency, month comparison, pie chart on Analysis, CSV import and export, receipt photos, and an Android app file (APK) to install.
 12. **Receipt scanning** on the phone, using the photos. It needs our own build, because Expo Go does not include text recognition.
-13. **Version 1.0** on Daniel's website, once 0.9 works well.
-14. **Backup on a server**, last.
+13. ✅ **Version 0.10:** work hours, sliding tabs, version number in Settings, filled camera button.
+14. **Version 1.0** on Daniel's website, once it works well.
+15. **Backup on a server**, last.
 
 ## 12. Open questions
 

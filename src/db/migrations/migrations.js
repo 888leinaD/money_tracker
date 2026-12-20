@@ -7,6 +7,7 @@ import m0002 from './0002_drop_title.sql';
 import m0003 from './0003_budgets_and_loans.sql';
 import m0004 from './0004_recurring_and_items.sql';
 import m0005 from './0005_photos_goals_favorites.sql';
+import m0006 from './0006_work_hours.sql';
 
   export default {
     journal,
@@ -16,7 +17,8 @@ m0001,
 m0002,
 m0003,
 m0004,
-m0005
+m0005,
+m0006
     }
   }
   

@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
 import ArrowDownUp from 'lucide-react-native/icons/arrow-down-up';
+import Briefcase from 'lucide-react-native/icons/briefcase';
 import Goal from 'lucide-react-native/icons/goal';
 import HandCoins from 'lucide-react-native/icons/hand-coins';
 import List from 'lucide-react-native/icons/list';
@@ -15,6 +16,7 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSettings } from '@/lib/settings';
 import { useSideMenu } from '@/lib/side-menu-store';
 import { useTheme } from '@/theme/theme';
 
@@ -35,6 +37,7 @@ const items: { label: string; detail: string; Icon: LucideIcon; href: Href }[] =
     href: '/lending',
   },
   { label: 'Goals', detail: 'Save up for something', Icon: Goal, href: '/goals' },
+  { label: 'Work hours', detail: 'Clock in and out, overtime', Icon: Briefcase, href: '/work' },
   { label: 'Recurring', detail: 'Rent, salary, subscriptions', Icon: Repeat, href: '/recurring' },
   {
     label: 'Categories',
@@ -79,6 +82,8 @@ function SideMenu({ onClosed }: { onClosed: () => void }) {
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const width = Math.min(useWindowDimensions().width * 0.8, 340);
+  // Work hours is only listed once it is turned on in Settings.
+  const workEnabled = useSettings((s) => s.work.enabled);
   const duration = reduceMotion ? 0 : 220;
   const progress = useSharedValue(0);
 
@@ -150,26 +155,28 @@ function SideMenu({ onClosed }: { onClosed: () => void }) {
                 <AppText weight="strong" accessibilityRole="header" className="px-6 pb-4 text-2xl">
                   Money Tracker
                 </AppText>
-                {items.map(({ label, detail, Icon, href }) => (
-                  <Pressable
-                    key={label}
-                    accessibilityRole="button"
-                    accessibilityLabel={label}
-                    onPress={() => close(href)}
-                    className="mx-3 flex-row items-center gap-4 rounded-2xl px-3 py-3 active:bg-raised">
-                    <View className="h-11 w-11 items-center justify-center rounded-xl bg-raised">
-                      <Icon color={theme.colors.accent} size={20} />
-                    </View>
-                    <View className="flex-1">
-                      <AppText weight="semi" className="text-base">
-                        {label}
-                      </AppText>
-                      <AppText tone="muted" className="text-sm">
-                        {detail}
-                      </AppText>
-                    </View>
-                  </Pressable>
-                ))}
+                {items
+                  .filter((item) => item.href !== '/work' || workEnabled)
+                  .map(({ label, detail, Icon, href }) => (
+                    <Pressable
+                      key={label}
+                      accessibilityRole="button"
+                      accessibilityLabel={label}
+                      onPress={() => close(href)}
+                      className="mx-3 flex-row items-center gap-4 rounded-2xl px-3 py-3 active:bg-raised">
+                      <View className="h-11 w-11 items-center justify-center rounded-xl bg-raised">
+                        <Icon color={theme.colors.accent} size={20} />
+                      </View>
+                      <View className="flex-1">
+                        <AppText weight="semi" className="text-base">
+                          {label}
+                        </AppText>
+                        <AppText tone="muted" className="text-sm">
+                          {detail}
+                        </AppText>
+                      </View>
+                    </Pressable>
+                  ))}
               </ScrollView>
             </Animated.View>
           </GestureDetector>

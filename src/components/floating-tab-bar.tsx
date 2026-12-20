@@ -173,7 +173,7 @@ function CameraButton({ right, bottom }: { right: number; bottom: number }) {
       accessibilityLabel="Take a receipt photo"
       accessibilityState={{ busy }}
       onPress={takePhoto}
-      className="items-center justify-center rounded-full border border-line bg-surface active:opacity-80"
+      className="items-center justify-center rounded-full bg-accent active:opacity-80"
       style={{
         position: 'absolute',
         right,
@@ -182,7 +182,7 @@ function CameraButton({ right, bottom }: { right: number; bottom: number }) {
         height: CAMERA_SIZE,
         boxShadow: '0px 6px 18px rgba(0, 0, 0, 0.24)',
       }}>
-      <Camera color={colors.accent} size={24} />
+      <Camera color={colors['on-accent']} size={24} strokeWidth={2.25} />
     </Pressable>
   );
 }

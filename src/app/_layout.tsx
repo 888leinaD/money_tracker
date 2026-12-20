@@ -5,7 +5,8 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -16,11 +17,19 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SideMenuHost } from '@/components/side-menu';
 
 import { useDatabaseReady } from '@/db/use-database-ready';
+import { setUpNotifications } from '@/lib/work-reminders';
 import { useTheme } from '@/theme/theme';
 
 export { ErrorBoundary } from 'expo-router';
 
 void SplashScreen.preventAutoHideAsync();
+setUpNotifications();
+
+/** A reminder carries the screen it is about, e.g. "/work". */
+function openFromNotification(response: Notifications.NotificationResponse | null) {
+  const url = response?.notification.request.content.data?.url;
+  if (url === '/work') router.push('/work');
+}
 
 export default function RootLayout() {
   const theme = useTheme();
@@ -36,6 +45,15 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
+  }, [ready]);
+
+  // Tapping a reminder opens its screen, also when it started the app.
+  useEffect(() => {
+    if (!ready) return;
+    openFromNotification(Notifications.getLastNotificationResponse());
+    Notifications.clearLastNotificationResponse();
+    const subscription = Notifications.addNotificationResponseReceivedListener(openFromNotification);
+    return () => subscription.remove();
   }, [ready]);
 
   useEffect(() => {

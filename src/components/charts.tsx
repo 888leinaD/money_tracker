@@ -21,10 +21,22 @@ function useCompactMoney() {
       : money(cents).replace(/\.00$/, '');
 }
 
+type TimeBarsProps = {
+  buckets: Bucket[];
+  /** How a value reads, money by default. `cents` then holds whatever is counted, like minutes. */
+  format?: (value: number) => string;
+  /** Short form for the axis. */
+  axisFormat?: (value: number) => string;
+  /** Replaces "Average per day" while no bar is picked. */
+  summary?: string;
+};
+
 /** Amounts over time. Tapping a bar shows its exact amount above the chart. */
-export function TimeBars({ buckets }: { buckets: Bucket[] }) {
-  const money = useMoney();
-  const compactMoney = useCompactMoney();
+export function TimeBars({ buckets, format, axisFormat, summary }: TimeBarsProps) {
+  const defaultMoney = useMoney();
+  const defaultCompact = useCompactMoney();
+  const money = format ?? ((value: number) => defaultMoney(value));
+  const compactMoney = axisFormat ?? defaultCompact;
   const [selected, setSelected] = useState<number | null>(null);
   const top = niceCeiling(Math.max(...buckets.map((bucket) => bucket.cents)));
   const now = new Date();
@@ -37,11 +49,17 @@ export function TimeBars({ buckets }: { buckets: Bucket[] }) {
   return (
     <View>
       <AppText tone="muted" className="pb-4 text-sm">
-        {shown ? shown.title : `Average per ${buckets[0]?.unit}`}
-        {' · '}
-        <AppText weight="semi" className="text-sm">
-          {money(shown ? shown.cents : Math.round(average))}
-        </AppText>
+        {!shown && summary ? (
+          summary
+        ) : (
+          <>
+            {shown ? shown.title : `Average per ${buckets[0]?.unit}`}
+            {' · '}
+            <AppText weight="semi" className="text-sm">
+              {money(shown ? shown.cents : Math.round(average))}
+            </AppText>
+          </>
+        )}
       </AppText>
       <View className="flex-row">
         {/* The axis has its own column, so the first bars never sit under its labels. */}

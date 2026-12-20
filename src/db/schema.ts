@@ -64,6 +64,36 @@ export const goalDeposits = sqliteTable(
   (t) => [index('goal_deposits_goal').on(t.goalId)]
 );
 
+/** A stretch of work, from clocking in to clocking out. */
+export const workEntries = sqliteTable(
+  'work_entries',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    startedAt: integer('started_at', { mode: 'timestamp_ms' }).notNull(),
+    /** Null while still clocked in. A planned end in the future means the shift is still going. */
+    endedAt: integer('ended_at', { mode: 'timestamp_ms' }),
+    /** Unpaid break, taken off the time worked. */
+    breakMinutes: integer('break_minutes').notNull().default(0),
+    note: text(),
+    /** Filled in from the usual hours rather than clocked. */
+    isAutomatic: integer('is_automatic', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [index('work_entries_started_at').on(t.startedAt)]
+);
+
+/** A day not worked on purpose: vacation, sick, a public holiday or another day off. */
+export const workDaysOff = sqliteTable(
+  'work_days_off',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    /** Midnight at the start of the day, local time. */
+    day: integer({ mode: 'timestamp_ms' }).notNull(),
+    type: text({ enum: ['vacation', 'sick', 'holiday', 'other'] }).notNull(),
+    note: text(),
+  },
+  (t) => [uniqueIndex('work_days_off_day').on(t.day)]
+);
+
 /** A transaction you add often, filled in with one tap. */
 export const favorites = sqliteTable('favorites', {
   id: integer().primaryKey({ autoIncrement: true }),
@@ -311,4 +341,7 @@ export type Category = typeof categories.$inferSelect;
 export type Kind = Category['kind'];
 export type Tag = typeof tags.$inferSelect;
 export type Interval = (typeof recurring.$inferSelect)['interval'];
+export type WorkEntry = typeof workEntries.$inferSelect;
+export type DayOff = typeof workDaysOff.$inferSelect;
+export type DayOffType = DayOff['type'];
 export type LoanDirection = (typeof loans.$inferSelect)['direction'];

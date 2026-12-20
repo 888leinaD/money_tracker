@@ -4,13 +4,48 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
+/** The work hours tracker. Off until the user turns it on. */
+export type WorkSettings = {
+  enabled: boolean;
+  /** Automatic fills in the usual hours on workdays. Manual means clocking in and out. */
+  mode: 'auto' | 'manual';
+  /** Weekdays worked, 0 is Sunday. */
+  days: number[];
+  /** Minutes after midnight. An end before the start means the shift ends the next day. */
+  start: number;
+  end: number;
+  /** Usual unpaid break, taken off shifts of six hours or more. */
+  breakMinutes: number;
+  /** Reminders to clock in and out, in manual mode. */
+  reminders: boolean;
+  hourlyRateCents: number | null;
+  vacationDaysPerYear: number;
+  /** Automatic mode has filled in every day before this one (midnight, ms). */
+  filledUntil: number | null;
+};
+
+export const defaultWork: WorkSettings = {
+  enabled: false,
+  mode: 'manual',
+  days: [1, 2, 3, 4, 5],
+  start: 8 * 60,
+  end: 16 * 60 + 30,
+  breakMinutes: 30,
+  reminders: true,
+  hourlyRateCents: null,
+  vacationDaysPerYear: 25,
+  filledUntil: null,
+};
+
 type Settings = {
   theme: ThemePreference;
   currency: string;
+  work: WorkSettings;
   /** Only read once, to turn it into the default budget. See moveOldBudget. */
   monthlyBudgetCents: number | null;
   setTheme: (theme: ThemePreference) => void;
   setCurrency: (currency: string) => void;
+  setWork: (changes: Partial<WorkSettings>) => void;
   setMonthlyBudget: (cents: number | null) => void;
 };
 
@@ -23,11 +58,18 @@ export const useSettings = create<Settings>()(
       monthlyBudgetCents: null,
       setTheme: (theme) => set({ theme }),
       setCurrency: (currency) => set({ currency }),
+      work: defaultWork,
+      setWork: (changes) => set((state) => ({ work: { ...state.work, ...changes } })),
       setMonthlyBudget: (monthlyBudgetCents) => set({ monthlyBudgetCents }),
     }),
     {
       name: 'settings',
       version: 1,
+      // Work settings added in a later version still get their defaults on older devices.
+      merge: (saved, current) => {
+        const stored = saved as Partial<Settings> | undefined;
+        return { ...current, ...stored, work: { ...current.work, ...stored?.work } };
+      },
       // Version 0 saved USD on every device, before there was any way to choose a currency.
       migrate: (saved) => ({ ...(saved as Settings), currency: 'EUR' }),
       storage: createJSONStorage(() => ({

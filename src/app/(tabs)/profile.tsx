@@ -1,4 +1,6 @@
-import { View } from 'react-native';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { Switch, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -8,6 +10,9 @@ import { deleteAllTransactions } from '@/db/queries';
 import { addSampleData } from '@/db/seed';
 import { confirmDestructive } from '@/lib/confirm';
 import { useSettings, type ThemePreference } from '@/lib/settings';
+import { syncWorkReminders } from '@/lib/work-reminders';
+import { useTheme } from '@/theme/theme';
+import { TextLink } from '@/components/section';
 
 const themes: { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -32,6 +37,16 @@ export default function ProfileScreen() {
   const setTheme = useSettings((s) => s.setTheme);
   const currency = useSettings((s) => s.currency);
   const setCurrency = useSettings((s) => s.setCurrency);
+  const workEnabled = useSettings((s) => s.work.enabled);
+  const setWork = useSettings((s) => s.setWork);
+  const { colors } = useTheme();
+
+  const toggleWork = (on: boolean) => {
+    setWork({ enabled: on });
+    syncWorkReminders().catch(() => {});
+    // First stop: setting the usual hours.
+    if (on) router.push('/work/settings');
+  };
   return (
     <Screen title="Profile">
       <Card>
@@ -58,6 +73,29 @@ export default function ProfileScreen() {
         </View>
       </Card>
       <Card>
+        <View className="flex-row items-center justify-between gap-3">
+          <AppText weight="semi" className="flex-1 text-lg">
+            Work hours
+          </AppText>
+          <Switch
+            accessibilityLabel="Work hours"
+            value={workEnabled}
+            onValueChange={toggleWork}
+            trackColor={{ true: colors.accent, false: colors.raised }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+        <AppText tone="muted" className="pt-1 text-sm">
+          Track when you work: clock in and out, overtime, vacation and sick days, with reminders if you forget.
+        </AppText>
+        {workEnabled && (
+          <View className="flex-row gap-5 pt-3">
+            <TextLink label="Open work hours" onPress={() => router.push('/work')} />
+            <TextLink label="Work settings" onPress={() => router.push('/work/settings')} />
+          </View>
+        )}
+      </Card>
+      <Card>
         <AppText weight="semi" className="text-lg">
           Your data
         </AppText>
@@ -74,6 +112,9 @@ export default function ProfileScreen() {
           <Button className="mt-3" variant="secondary" label="Delete all transactions" onPress={confirmDelete} />
         </Card>
       )}
+      <AppText tone="muted" className="pt-2 text-center text-sm">
+        Money Tracker {Constants.expoConfig?.version ?? ''}
+      </AppText>
     </Screen>
   );
 }
