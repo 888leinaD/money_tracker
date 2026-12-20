@@ -6,12 +6,13 @@ import { addTransactions } from '@/db/queries';
 import { addRecurring } from '@/db/recurring';
 
 export default function AddScreen() {
-  const { kind } = useLocalSearchParams<{ kind?: string }>();
+  const { kind, photoId, photoUri } = useLocalSearchParams<{ kind?: string; photoId?: string; photoUri?: string }>();
   return (
     <TransactionForm
       heading="New transaction"
       saveLabel="Save transaction"
       initialKind={kind === 'income' ? 'income' : 'expense'}
+      initialPhoto={photoUri ? { id: photoId ?? null, uri: photoUri } : null}
       onSave={(input, repeat) => {
         if (repeat) addRecurring(input, repeat);
         else addTransactions([input]);

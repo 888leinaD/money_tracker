@@ -15,10 +15,14 @@ const themes: { value: ThemePreference; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ];
 
+/** Shown as chips. Changing it only changes the symbol: amounts are not converted. */
+const currencies = ['EUR', 'USD', 'GBP', 'CHF', 'CZK', 'PLN', 'HUF', 'RON', 'SEK', 'NOK', 'DKK'];
+
 const confirmDelete = () =>
   confirmDestructive({
     title: 'Delete all transactions?',
-    message: 'Every transaction on this device will be gone. Categories, tags, budgets and loans stay. This cannot be undone.',
+    message:
+      'Every transaction on this device will be gone. Categories, tags, budgets and loans stay. This cannot be undone.',
     action: 'Delete all',
     onConfirm: deleteAllTransactions,
   });
@@ -26,8 +30,23 @@ const confirmDelete = () =>
 export default function ProfileScreen() {
   const theme = useSettings((s) => s.theme);
   const setTheme = useSettings((s) => s.setTheme);
+  const currency = useSettings((s) => s.currency);
+  const setCurrency = useSettings((s) => s.setCurrency);
   return (
     <Screen title="Profile">
+      <Card>
+        <AppText weight="semi" className="text-lg">
+          Currency
+        </AppText>
+        <AppText tone="muted" className="pb-3 pt-1 text-sm">
+          Changes how amounts are shown. Amounts you already entered are not converted.
+        </AppText>
+        <View className="flex-row flex-wrap gap-2">
+          {currencies.map((code) => (
+            <Chip key={code} label={code} selected={currency === code} onPress={() => setCurrency(code)} />
+          ))}
+        </View>
+      </Card>
       <Card>
         <AppText weight="semi" className="pb-3 text-lg">
           Appearance

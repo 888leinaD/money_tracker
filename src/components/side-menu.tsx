@@ -1,5 +1,7 @@
 import { router, type Href } from 'expo-router';
 import type { LucideIcon } from 'lucide-react-native';
+import ArrowDownUp from 'lucide-react-native/icons/arrow-down-up';
+import Goal from 'lucide-react-native/icons/goal';
 import HandCoins from 'lucide-react-native/icons/hand-coins';
 import List from 'lucide-react-native/icons/list';
 import Menu from 'lucide-react-native/icons/menu';
@@ -32,6 +34,7 @@ const items: { label: string; detail: string; Icon: LucideIcon; href: Href }[] =
     Icon: HandCoins,
     href: '/lending',
   },
+  { label: 'Goals', detail: 'Save up for something', Icon: Goal, href: '/goals' },
   { label: 'Recurring', detail: 'Rent, salary, subscriptions', Icon: Repeat, href: '/recurring' },
   {
     label: 'Categories',
@@ -46,8 +49,14 @@ const items: { label: string; detail: string; Icon: LucideIcon; href: Href }[] =
     href: '/tags',
   },
   {
+    label: 'Import and export',
+    detail: 'CSV files for Excel and Sheets',
+    Icon: ArrowDownUp,
+    href: '/data',
+  },
+  {
     label: 'Settings',
-    detail: 'Appearance and data',
+    detail: 'Currency and appearance',
     Icon: Settings,
     href: '/profile',
   },
@@ -74,11 +83,11 @@ function SideMenu({ onClosed }: { onClosed: () => void }) {
   const progress = useSharedValue(0);
 
   useEffect(() => {
-    progress.value = withTiming(1, { duration });
+    progress.set(withTiming(1, { duration }));
   }, [duration, progress]);
 
   const close = (href?: Href) => {
-    progress.value = withTiming(0, { duration });
+    progress.set(withTiming(0, { duration }));
     setTimeout(() => {
       onClosed();
       if (href) router.navigate(href);

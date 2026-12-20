@@ -2,7 +2,7 @@
   "expo": {
     "name": "Money Tracker",
     "slug": "money-tracker",
-    "version": "1.0.0",
+    "version": "0.9.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -10,6 +10,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.moneytracker.app",
+      "versionCode": 9,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,7 +31,25 @@
       "expo-sqlite",
       "expo-font",
       "expo-splash-screen",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Money Tracker uses the camera to take photos of your receipts.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Money Tracker shows the receipt photos it saved.",
+          "savePhotosPermission": "Money Tracker saves receipt photos in the money_tracker album.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
     ],
     "scheme": "moneytracker",
     "experiments": {

@@ -3,11 +3,11 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import { occurrence } from '@/lib/repeat';
 import { normalizeTag } from '@/lib/text';
 
-export { occurrence };
-
 import { db } from './client';
 import { addTransactions, type TransactionInput } from './queries';
 import { recurring, recurringTags, tags, transactions, transactionTags, type Interval } from './schema';
+
+export { occurrence };
 
 /** Stops filling in after this many at once, so a wrong start date can't flood the list. */
 const MAX_AT_ONCE = 120;

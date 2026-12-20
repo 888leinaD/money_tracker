@@ -105,6 +105,9 @@ export type TransactionInput = {
   /** Parts of the transaction, each with its own category. Amounts are positive. */
   items?: ItemInput[];
   recurringId?: number | null;
+  /** The receipt photo in the gallery. Leave out to keep the one it has. */
+  photoId?: string | null;
+  photoUri?: string | null;
 };
 
 export type ItemInput = { name: string; amountCents: number; categoryId: number };

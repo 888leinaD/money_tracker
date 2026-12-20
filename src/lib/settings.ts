@@ -10,6 +10,7 @@ type Settings = {
   /** Only read once, to turn it into the default budget. See moveOldBudget. */
   monthlyBudgetCents: number | null;
   setTheme: (theme: ThemePreference) => void;
+  setCurrency: (currency: string) => void;
   setMonthlyBudget: (cents: number | null) => void;
 };
 
@@ -21,6 +22,7 @@ export const useSettings = create<Settings>()(
       currency: 'EUR',
       monthlyBudgetCents: null,
       setTheme: (theme) => set({ theme }),
+      setCurrency: (currency) => set({ currency }),
       setMonthlyBudget: (monthlyBudgetCents) => set({ monthlyBudgetCents }),
     }),
     {

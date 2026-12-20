@@ -5,8 +5,8 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BudgetProgress } from '@/components/budget-card';
-import { breakdownRows, openBreakdown, openTransactions, type BreakdownBy } from '@/components/breakdown';
-import { RankBars, TimeBars } from '@/components/charts';
+import { breakdownRows, openBreakdown, openTransactions, toSlices, type BreakdownBy } from '@/components/breakdown';
+import { Donut, RankBars, TimeBars, type BarRow } from '@/components/charts';
 import { DateRangeFields } from '@/components/date-range-fields';
 import { FilterBar } from '@/components/filter-bar';
 import type { LabelFilter } from '@/components/filter-fields';
@@ -70,7 +70,7 @@ function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: n
   const data = useDbQuery(
     async () => ({
       items: await getTransactions(filter),
-      previous: sumAbsolute(await getTransactions(beforeFilter), labels.categoryIds),
+      previousItems: await getTransactions(beforeFilter),
       tags: await getTags(),
       range,
     }),
@@ -139,8 +139,9 @@ function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: n
     </Screen>
   );
 
-  function renderResults({ items, previous, tags, range: dataRange }: NonNullable<typeof data>) {
+  function renderResults({ items, previousItems, tags, range: dataRange }: NonNullable<typeof data>) {
     const total = sumAbsolute(items, labels.categoryIds);
+    const previous = sumAbsolute(previousItems, labels.categoryIds);
     const difference = total - previous;
     const unit = period === 'custom' ? 'period' : period;
     const rowsFor = (by: BreakdownBy) => breakdownRows(by, items, filter, tags);
@@ -181,8 +182,22 @@ function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: n
               <TimeBars key={encodeFilter(filter)} buckets={toBuckets(dataRange, items, labels.categoryIds)} />
             </ChartCard>
             <ChartCard title="By category" count={categoryRows.length} onMore={more('category')}>
+              <View className="pb-4">
+                <Donut slices={toSlices(categoryRows)} total={categoryRows.reduce((sum, row) => sum + row.cents, 0)} />
+              </View>
               <RankBars rows={categoryRows.slice(0, TOP)} total={total} />
             </ChartCard>
+            <CompareCard
+              kind={kind}
+              now={categoryRows}
+              before={breakdownRows('category', previousItems, beforeFilter, tags)}
+              title={`Compared with ${
+                period === 'custom'
+                  ? 'the period before'
+                  : rangeLabel(period, offset - 1, before).replace(/^Last/, 'last')
+              }`}
+              note={running ? `Up to the same point in the ${unit} before, so the two are fair to compare.` : undefined}
+            />
             {tagRows.length > 0 && (
               <ChartCard
                 title="By tag"
@@ -243,6 +258,75 @@ function ChartCard({ title, note, count = 0, onMore, children }: ChartCardProps)
       {onMore && count > TOP && (
         <View className="items-start pt-2">
           <TextLink label={`Show more (${count - TOP})`} onPress={onMore} />
+        </View>
+      )}
+    </Card>
+  );
+}
+
+type CompareProps = {
+  kind: Kind;
+  now: BarRow[];
+  before: BarRow[];
+  title: string;
+  note?: string;
+};
+
+/** Each category against the period before. More spending is shown as bad, more income as good. */
+function CompareCard({ kind, now, before, title, note }: CompareProps) {
+  const money = useMoney();
+  const [all, setAll] = useState(false);
+  const earlier = new Map(before.map((row) => [row.key, row]));
+  const rows = [
+    ...now.map((row) => ({ row, nowCents: row.cents, beforeCents: earlier.get(row.key)?.cents ?? 0 })),
+    // Categories with nothing this time still show how much they dropped.
+    ...before
+      .filter((row) => !now.some((each) => each.key === row.key))
+      .map((row) => ({ row, nowCents: 0, beforeCents: row.cents })),
+  ];
+  if (rows.length === 0) return null;
+  const shown = all ? rows : rows.slice(0, TOP + 2);
+
+  return (
+    <Card>
+      <AppText weight="semi" accessibilityRole="header" className="pb-3 text-lg">
+        {title}
+      </AppText>
+      {shown.map(({ row, nowCents, beforeCents }) => {
+        const change = nowCents - beforeCents;
+        const good = kind === 'expense' ? change < 0 : change > 0;
+        const percent = beforeCents > 0 ? Math.round((Math.abs(change) / beforeCents) * 100) : null;
+        return (
+          <Pressable
+            key={row.key}
+            accessibilityRole="button"
+            onPress={row.onPress}
+            className="flex-row items-center gap-3 py-2 active:opacity-60">
+            {row.icon}
+            <View className="flex-1">
+              <AppText weight="medium" numberOfLines={1} className="text-base">
+                {row.label}
+              </AppText>
+              <AppText tone="muted" className="text-sm">
+                {money(nowCents)} now · {money(beforeCents)} before
+              </AppText>
+            </View>
+            <AppText weight="semi" tone={change === 0 ? 'muted' : good ? 'positive' : 'negative'} className="text-sm">
+              {change === 0
+                ? 'Same'
+                : `${change > 0 ? '+' : '−'}${money(Math.abs(change))}${percent !== null ? ` (${percent}%)` : ''}`}
+            </AppText>
+          </Pressable>
+        );
+      })}
+      {note && (
+        <AppText tone="muted" className="pt-2 text-xs">
+          {note}
+        </AppText>
+      )}
+      {rows.length > TOP + 2 && (
+        <View className="items-start pt-2">
+          <TextLink label={all ? 'Show less' : `Show more (${rows.length - TOP - 2})`} onPress={() => setAll(!all)} />
         </View>
       )}
     </Card>

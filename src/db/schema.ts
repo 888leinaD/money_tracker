@@ -32,9 +32,51 @@ export const transactions = sqliteTable(
     recurringId: integer('recurring_id').references(() => recurring.id, {
       onDelete: 'set null',
     }),
+    /** The receipt photo's id in the phone's gallery, in the money_tracker album. */
+    photoId: text('photo_id'),
+    /** Where to load the photo from. Kept with the id, because a gallery id alone can't be shown. */
+    photoUri: text('photo_uri'),
   },
   (t) => [index('transactions_occurred_at').on(t.occurredAt), index('transactions_category').on(t.categoryId)]
 );
+
+/** Something saved up for, like a vacation. Money put toward it does not change the balance. */
+export const goals = sqliteTable('goals', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  name: text().notNull(),
+  targetCents: integer('target_cents').notNull(),
+  /** When it should be reached, if ever. */
+  dueAt: integer('due_at', { mode: 'timestamp_ms' }),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
+export const goalDeposits = sqliteTable(
+  'goal_deposits',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    goalId: integer('goal_id')
+      .notNull()
+      .references(() => goals.id, { onDelete: 'cascade' }),
+    /** Positive when money was put in, negative when it was taken out. */
+    amountCents: integer('amount_cents').notNull(),
+    occurredAt: integer('occurred_at', { mode: 'timestamp_ms' }).notNull(),
+  },
+  (t) => [index('goal_deposits_goal').on(t.goalId)]
+);
+
+/** A transaction you add often, filled in with one tap. */
+export const favorites = sqliteTable('favorites', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  place: text(),
+  note: text(),
+  /** Signed whole cents, like a transaction. Null leaves the amount to type in. */
+  amountCents: integer('amount_cents'),
+  categoryId: integer('category_id')
+    .notNull()
+    .references(() => categories.id, { onDelete: 'restrict' }),
+  /** Tag names as a JSON array. They are created when the transaction is saved. */
+  tags: text({ mode: 'json' }).$type<string[]>().notNull().default([]),
+});
 
 /**
  * Parts of one transaction, e.g. the lines of a shop receipt, each in its own category.
@@ -243,6 +285,18 @@ export const recurringTagRelations = relations(recurringTags, ({ one }) => ({
     references: [recurring.id],
   }),
   tag: one(tags, { fields: [recurringTags.tagId], references: [tags.id] }),
+}));
+
+export const goalRelations = relations(goals, ({ many }) => ({
+  deposits: many(goalDeposits),
+}));
+
+export const goalDepositRelations = relations(goalDeposits, ({ one }) => ({
+  goal: one(goals, { fields: [goalDeposits.goalId], references: [goals.id] }),
+}));
+
+export const favoriteRelations = relations(favorites, ({ one }) => ({
+  category: one(categories, { fields: [favorites.categoryId], references: [categories.id] }),
 }));
 
 export const transactionTagRelations = relations(transactionTags, ({ one }) => ({

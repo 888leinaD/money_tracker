@@ -49,6 +49,21 @@ One shop visit is one transaction, but the things in it can belong to different 
 - A monthly repeat on the 31st lands on the last day of shorter months.
 - The Recurring page in the side menu changes the amount of future ones, or stops the repeat. Past ones stay.
 
+**Opening the form** (✅): the keyboard stays closed until the amount is tapped.
+
+**Favourites** (✅)
+
+- The add form has a **Favourites** button that opens a screen of saved favourites. Tapping one fills in the form; anything can still be changed before saving.
+- **Save as favourite** in the form saves the category, amount, place, note and tags. A favourite without an amount leaves it to type in.
+
+**Receipt photos** (✅, computer vision later)
+
+- A round camera button sits above the bottom bar, on the right. It takes a photo, saves it on the phone in an album named **money_tracker**, and opens a new transaction with the photo attached.
+- The database keeps the photo's gallery id and its address. Removing the photo from a transaction keeps it in the gallery.
+- A transaction's form shows its photo; tapping it opens it full screen. Older transactions can get one with Take a photo.
+- If the gallery can't be used (no permission, or Expo Go on Android), the photo is kept in the app's own storage instead.
+- Later, receipt scanning reads this photo and fills in the items.
+
 ## 3. Categories
 
 **In the transaction form** (✅)
@@ -154,10 +169,21 @@ Lumen Cinema                        -€18.00
 ## 7. Navigation
 
 - ✅ **Bottom bar:** floating, with Home, Analysis, +, Budgets and Profile.
-- ✅ **Side menu:** slides out from the left and holds everything that does not belong in the bottom bar. It contains Lending, Categories and Tags, and other ideas will follow.
+- ✅ **Side menu:** slides out from the left and holds everything that does not belong in the bottom bar. It contains Transactions, Lending, Goals, Recurring, Categories, Tags, Import and export, and Settings.
 - Opens with the menu button, or by swiping right on Home. Swiping left closes it.
 - ✅ Swiping left and right moves between the bottom bar's tabs.
-- *Suggestion:* it could also hold backup and export, and settings.
+
+**Goals** (✅, in the side menu)
+
+- A goal has a name, an amount to reach and an optional date, like "Vacation: €1,000 by June".
+- Money is added to it or taken out of it, and the goal shows its progress and history.
+- Goals don't change the balance, because the app has no accounts yet.
+
+**Import and export** (✅, in the side menu)
+
+- Export saves every transaction as a CSV file (Date, Type, Amount, Category, Place, Note, Tags, Items), opened in Excel or Google Sheets, and shared wherever the user chooses.
+- Import reads such a file. Transactions already in the app are skipped, and missing categories are created. Only Date, Amount and Category are required.
+- This is not the server backup, which Daniel wants as the last thing.
 
 ## 8. Filtering and stats
 
@@ -172,21 +198,24 @@ Lumen Cinema                        -€18.00
 - The graph button on a budget screen opens Analysis with that budget's categories and tags filled in.
 - *Suggestion:* it receives the budget's time window and limit too, so a graph can show spending against the limit.
 - *Suggestion:* once there, the filter can be changed freely without changing the budget.
-- ✅ Each breakdown (category, tag, place) shows its top 3 and Show more. Tapping its title opens a full screen; categories get a pie chart there. Tags get no pie, because one transaction can have several tags.
+- ✅ Each breakdown (category, tag, place) shows its top 3 and Show more. Tapping its title opens a full screen. Tags get no pie, because one transaction can have several tags.
+- ✅ The By category card has a pie chart on Analysis itself too.
+- ✅ **Compared with last month** (or week, year): each category now and before, with the change. More spending shows red, less shows green. While a period is still running, it is compared with the same part of the one before.
 - *Suggestion:* first graphs: spending over time, split by category, split by tag, top places, and comparison with the previous period.
 
 **One shared filter.** *Suggestion:* budgets, Analysis and the transaction list all use the same filter (categories, tags, dates) in the code. That makes passing a filter from a budget to Analysis simple, and the numbers always agree.
 
 ## 9. Currency
 
-✅ Euro is the default and the only currency for now.
+✅ Euro is the default. Settings can change the currency (EUR, USD, GBP, CHF, CZK, PLN, HUF, RON, SEK, NOK, DKK). This changes only how amounts are shown: nothing is converted, and one currency is used for everything.
 
 ## 10. Later
 
 - **Receipt scanning:** photograph a shop receipt and fill in the transaction with computer vision. Reading it on the phone is preferred, so images are not sent to servers.
 - **AI features:** possible, but they would probably not be local, which conflicts with the privacy promise and means uploading many images.
 - **Encryption and app lock:** left out for now so the app runs in Expo Go. *Suggestion:* add both before release.
-- **Backup:** *Suggestion:* an export file, because data that lives only on the phone is lost with the phone.
+- **Backup on a server:** the last thing to build, as Daniel decided on 2026-12-20. CSV export already exists for now.
+- **Remember the place** (typing "Lidl" fills in its usual category): maybe later, Daniel isn't sure yet.
 - **Ideas from the earlier demo app:** Daniel will add these as he remembers them.
 
 ## 11. Suggested build order
@@ -204,7 +233,10 @@ Lumen Cinema                        -€18.00
 8. ✅ **Items** in a transaction, swiping between tabs, Analysis with pie chart.
 9. **Backup and restore.** Postponed by Daniel on 2026-12-17.
 10. **App lock** with fingerprint or face. Postponed by Daniel on 2026-12-17.
-11. **Receipt scanning** on the phone. It needs a build of our own, because Expo Go does not include text recognition.
+11. ✅ **Version 0.9:** favourites, goals, currency, month comparison, pie chart on Analysis, CSV import and export, receipt photos, and an Android app file (APK) to install.
+12. **Receipt scanning** on the phone, using the photos. It needs our own build, because Expo Go does not include text recognition.
+13. **Version 1.0** on Daniel's website, once 0.9 works well.
+14. **Backup on a server**, last.
 
 ## 12. Open questions
 

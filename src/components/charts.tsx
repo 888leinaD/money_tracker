@@ -184,17 +184,19 @@ export function Donut({ slices, total }: { slices: Slice[]; total: number }) {
   const gap = slices.length > 1 ? 2 : 0;
   const shown = slices.find((slice) => slice.key === selected);
 
-  let start = 0;
+  // Where each slice starts along the ring.
+  const starts = slices.map((_, index) =>
+    slices.slice(0, index).reduce((sum, slice) => sum + (slice.cents / total) * circumference, 0)
+  );
   return (
     <View className="items-center">
       <View style={{ width: DONUT_SIZE, height: DONUT_SIZE }}>
         <Svg width={DONUT_SIZE} height={DONUT_SIZE}>
           {/* Rotated inside the drawing, not as a view, so taps still land on the right slice. */}
           <G rotation={-90} origin={`${DONUT_SIZE / 2}, ${DONUT_SIZE / 2}`}>
-            {slices.map((slice) => {
+            {slices.map((slice, index) => {
               const length = (slice.cents / total) * circumference;
-              const offset = start;
-              start += length;
+              const offset = starts[index];
               return (
                 <Circle
                   key={slice.key}

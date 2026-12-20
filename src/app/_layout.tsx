@@ -59,6 +59,8 @@ export default function RootLayout() {
           <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="budget/edit" options={{ presentation: 'modal' }} />
           <Stack.Screen name="loan/edit" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="goal/edit" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="favorites" options={{ presentation: 'modal' }} />
         </Stack>
         <SideMenuHost />
       </View>
