@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bloceq",
     "slug": "bloceq",
-    "version": "0.11.0",
+    "version": "0.12.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.moneytracker.app",
-      "versionCode": 11,
+      "versionCode": 12,
       "adaptiveIcon": {
         "backgroundColor": "#E8F1FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -30,6 +30,12 @@
       "expo-router",
       "expo-sqlite",
       "expo-font",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Bloceq to use Face ID to unlock the app."
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -57,9 +63,7 @@
         {
           "photosPermission": "Bloceq shows the receipt photos it saved.",
           "savePhotosPermission": "Bloceq saves receipt photos in the Bloceq album.",
-          "granularPermissions": [
-            "photo"
-          ]
+          "granularPermissions": ["photo"]
         }
       ],
       [

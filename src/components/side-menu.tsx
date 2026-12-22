@@ -53,8 +53,8 @@ const items = (): { label: string; detail: string; Icon: LucideIcon; href: Href 
     href: '/tags',
   },
   {
-    label: t('Import and export'),
-    detail: t('CSV files for Excel and Sheets'),
+    label: t('Backup and export'),
+    detail: t('Backup file and CSV for Excel'),
     Icon: ArrowDownUp,
     href: '/data',
   },

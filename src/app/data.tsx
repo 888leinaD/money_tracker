@@ -8,9 +8,10 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Page } from '@/components/page';
 import { Card } from '@/components/screen';
+import { BackupError, createBackup, readBackup, restoreBackup } from '@/db/backup';
 import { getExportRows, planImport, runImport } from '@/db/transfer';
 import { parseTransactionsCsv, transactionsToCsv } from '@/lib/csv';
-import { t } from '@/lib/i18n';
+import { currentLocale, t } from '@/lib/i18n';
 
 const fileDate = () => {
   const now = new Date();
@@ -20,6 +21,72 @@ const fileDate = () => {
 export default function DataScreen() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
+
+  const [backupResult, setBackupResult] = useState<string | null>(null);
+
+  const saveBackup = async () => {
+    setBusy(true);
+    try {
+      const file = new File(Paths.cache, `bloceq-backup-${fileDate()}.json`);
+      if (file.exists) file.delete();
+      file.create();
+      await file.write(JSON.stringify(createBackup()));
+      await Sharing.shareAsync(file.uri, {
+        mimeType: 'application/json',
+        dialogTitle: t('Save or send the backup'),
+        UTI: 'public.json',
+      });
+    } catch {
+      Alert.alert(t('Could not save the backup'), t('Please try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const restore = async () => {
+    setBackupResult(null);
+    const picked = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
+    if (picked.canceled) return;
+    setBusy(true);
+    try {
+      const { backup, summary } = readBackup(await new File(picked.assets[0].uri).text());
+      const made = summary.createdAt.toLocaleDateString(currentLocale(), {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+      Alert.alert(
+        t('Replace everything with this backup?'),
+        t('Backup from {date} with {number} transactions. Everything now in Bloceq will be replaced.', {
+          date: made,
+          number: summary.transactions,
+        }),
+        [
+          { text: t('Cancel'), style: 'cancel' },
+          {
+            text: t('Restore'),
+            style: 'destructive',
+            onPress: () => {
+              try {
+                restoreBackup(backup);
+                setBackupResult(t('Backup restored.'));
+              } catch {
+                Alert.alert(t('Could not restore'), t('The backup is damaged. Nothing was changed.'));
+              }
+            },
+          },
+        ]
+      );
+    } catch (error) {
+      if (error instanceof BackupError && error.reason === 'newer-app') {
+        Alert.alert(t('Could not restore'), t('This backup was made by a newer Bloceq. Update the app first.'));
+      } else {
+        Alert.alert(t('Could not restore'), t('This file is not a Bloceq backup.'));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const exportCsv = async () => {
     setBusy(true);
@@ -95,7 +162,24 @@ export default function DataScreen() {
   };
 
   return (
-    <Page title={t('Import and export')}>
+    <Page title={t('Backup and export')}>
+      <Card>
+        <AppText weight="semi" className="text-lg">
+          {t('Backup')}
+        </AppText>
+        <AppText tone="muted" className="pb-4 pt-1 text-base">
+          {t(
+            'Saves everything in Bloceq in one file: transactions, budgets, goals, loans, work hours and settings. Keep it somewhere safe, like Google Drive or your computer, to move to a new phone or recover after losing one. Receipt photos stay in your gallery.'
+          )}
+        </AppText>
+        <Button label={t('Save backup')} disabled={busy} onPress={saveBackup} />
+        <Button variant="secondary" label={t('Restore backup')} disabled={busy} onPress={restore} className="mt-3" />
+        {backupResult && (
+          <AppText tone="positive" className="pt-3 text-base">
+            {backupResult}
+          </AppText>
+        )}
+      </Card>
       <Card>
         <AppText weight="semi" className="text-lg">
           {t('Export')}
@@ -105,7 +189,7 @@ export default function DataScreen() {
             'Saves all your transactions as a CSV file, which opens in Excel or Google Sheets. You choose where it goes: your files, an email, or anywhere else. Receipt photos are not included.'
           )}
         </AppText>
-        <Button label={t('Export CSV')} disabled={busy} onPress={exportCsv} />
+        <Button variant="secondary" label={t('Export CSV')} disabled={busy} onPress={exportCsv} />
       </Card>
       <Card>
         <AppText weight="semi" className="text-lg">

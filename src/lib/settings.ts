@@ -44,12 +44,15 @@ type Settings = {
   /** 'system' follows the phone's language. */
   language: LanguageSetting;
   work: WorkSettings;
+  /** Ask for fingerprint, face or the phone's PIN when the app opens. */
+  appLock: boolean;
   /** Only read once, to turn it into the default budget. See moveOldBudget. */
   monthlyBudgetCents: number | null;
   setTheme: (theme: ThemePreference) => void;
   setCurrency: (currency: string) => void;
   setLanguage: (language: LanguageSetting) => void;
   setWork: (changes: Partial<WorkSettings>) => void;
+  setAppLock: (on: boolean) => void;
   setMonthlyBudget: (cents: number | null) => void;
 };
 
@@ -66,6 +69,8 @@ export const useSettings = create<Settings>()(
       setLanguage: (language) => set({ language }),
       work: defaultWork,
       setWork: (changes) => set((state) => ({ work: { ...state.work, ...changes } })),
+      appLock: false,
+      setAppLock: (appLock) => set({ appLock }),
       setMonthlyBudget: (monthlyBudgetCents) => set({ monthlyBudgetCents }),
     }),
     {

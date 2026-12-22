@@ -113,7 +113,6 @@ export const cs: Dictionary = {
   'Create budgets for what you want to keep an eye on: a category like Eating out, a tag like #with-friends, or both together.':
     'Vytvoř si rozpočty na to, co chceš hlídat: kategorii jako Restaurace, štítek jako #s-přáteli nebo obojí najednou.',
   'Create category': 'Vytvořit kategorii',
-  'CSV files for Excel and Sheets': 'Soubory CSV pro Excel a Sheets',
   Currency: 'Měna',
   'Currency, language and appearance': 'Měna, jazyk a vzhled',
   Custom: 'Vlastní',
@@ -230,7 +229,6 @@ export const cs: Dictionary = {
   Icon: 'Ikona',
   'Icon {name}': 'Ikona {name}',
   Import: 'Import',
-  'Import and export': 'Import a export',
   'Import CSV': 'Importovat CSV',
   'Includes {amount} you owe': 'Zahrnuje {amount}, které dlužíš',
   Income: 'Příjmy',
@@ -580,4 +578,32 @@ export const cs: Dictionary = {
   '{now} now · {before} before': '{now} teď · {before} předtím',
   '{paid} of {total} paid back': 'Splaceno {paid} z {total}',
   '{percent}% used': 'Využito {percent} %',
+  'Backup and export': 'Záloha a export',
+  'Backup file and CSV for Excel': 'Soubor zálohy a CSV pro Excel',
+  Backup: 'Záloha',
+  'Saves everything in Bloceq in one file: transactions, budgets, goals, loans, work hours and settings. Keep it somewhere safe, like Google Drive or your computer, to move to a new phone or recover after losing one. Receipt photos stay in your gallery.':
+    'Uloží vše z Bloceq do jednoho souboru: transakce, rozpočty, cíle, půjčky, odpracované hodiny a nastavení. Uschovejte ho na bezpečném místě, například na Google Drive nebo v počítači, abyste ho mohli přenést do nového telefonu nebo obnovit po ztrátě. Fotky účtenek zůstávají v galerii.',
+  'Save backup': 'Uložit zálohu',
+  'Restore backup': 'Obnovit ze zálohy',
+  'Save or send the backup': 'Uložte nebo pošlete zálohu',
+  'Could not save the backup': 'Zálohu se nepodařilo uložit',
+  'Replace everything with this backup?': 'Nahradit vše touto zálohou?',
+  'Backup from {date} with {number} transactions. Everything now in Bloceq will be replaced.':
+    'Záloha z {date}, počet transakcí: {number}. Vše, co je teď v Bloceq, bude nahrazeno.',
+  Restore: 'Obnovit',
+  'Backup restored.': 'Záloha byla obnovena.',
+  'Could not restore': 'Obnovení selhalo',
+  'The backup is damaged. Nothing was changed.': 'Záloha je poškozená. Nic se nezměnilo.',
+  'This backup was made by a newer Bloceq. Update the app first.':
+    'Tato záloha je z novější verze Bloceq. Nejprve aktualizujte aplikaci.',
+  'This file is not a Bloceq backup.': 'Tento soubor není záloha Bloceq.',
+  'App lock': 'Zámek aplikace',
+  'Asks for your fingerprint, face or phone PIN when you open Bloceq, and when you come back after more than a minute.':
+    'Při otevření Bloceq a při návratu po více než minutě si vyžádá otisk prstu, obličej nebo PIN telefonu.',
+  'Unlock Bloceq': 'Odemknout Bloceq',
+  'Bloceq is locked': 'Bloceq je zamčený',
+  Unlock: 'Odemknout',
+  'No screen lock on this phone': 'Telefon nemá zámek obrazovky',
+  'Set up a fingerprint, face or PIN in your phone’s settings first.':
+    'Nejprve si v nastavení telefonu nastavte otisk prstu, obličej nebo PIN.',
 };

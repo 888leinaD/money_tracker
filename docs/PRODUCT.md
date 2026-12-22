@@ -241,8 +241,8 @@ Lumen Cinema                        -€18.00
 
 7. ✅ **Recurring transactions.**
 8. ✅ **Items** in a transaction, swiping between tabs, Analysis with pie chart.
-9. **Backup and restore.** Postponed by Daniel on 2026-12-17.
-10. **App lock** with fingerprint or face. Postponed by Daniel on 2026-12-17.
+9. ✅ **Backup and restore:** one JSON file with all data and settings, saved and restored from Backup and export (v0.12). Receipt photos stay in the gallery.
+10. ✅ **App lock** with fingerprint, face or the phone PIN, switched on in Settings (v0.12). Asks at launch and after more than a minute away. Database encryption is still to do.
 11. ✅ **Version 0.9:** favourites, goals, currency, month comparison, pie chart on Analysis, CSV import and export, receipt photos, and an Android app file (APK) to install.
 12. **Receipt scanning** on the phone, using the photos. It needs our own build, because Expo Go does not include text recognition.
 13. ✅ **Version 0.10:** work hours, sliding tabs, version number in Settings, filled camera button.

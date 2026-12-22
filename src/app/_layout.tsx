@@ -14,9 +14,11 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { LockScreen } from '@/components/lock-screen';
 import { SideMenuHost } from '@/components/side-menu';
 
 import { useDatabaseReady } from '@/db/use-database-ready';
+import { useAppLock } from '@/lib/app-lock';
 import { useSettings } from '@/lib/settings';
 import { setUpNotifications } from '@/lib/work-reminders';
 import { useTheme } from '@/theme/theme';
@@ -36,6 +38,7 @@ export default function RootLayout() {
   const theme = useTheme();
   const databaseReady = useDatabaseReady();
   const language = useSettings((s) => s.language);
+  const locked = useAppLock((s) => s.locked);
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -84,6 +87,7 @@ export default function RootLayout() {
           <Stack.Screen name="favorites" options={{ presentation: 'modal' }} />
         </Stack>
         <SideMenuHost />
+        {locked && <LockScreen />}
       </View>
     </GestureHandlerRootView>
   );

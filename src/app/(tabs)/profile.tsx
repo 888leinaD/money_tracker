@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Switch, View } from 'react-native';
+import { Alert, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -8,6 +8,7 @@ import { Chip } from '@/components/chip';
 import { Card, Screen } from '@/components/screen';
 import { deleteAllTransactions } from '@/db/queries';
 import { addSampleData } from '@/db/seed';
+import { authenticate, canUseAppLock } from '@/lib/app-lock';
 import { confirmDestructive } from '@/lib/confirm';
 import { languageNames, t, type Language } from '@/lib/i18n';
 import { useSettings, type LanguageSetting, type ThemePreference } from '@/lib/settings';
@@ -43,6 +44,8 @@ export default function ProfileScreen() {
   const setLanguage = useSettings((s) => s.setLanguage);
   const workEnabled = useSettings((s) => s.work.enabled);
   const setWork = useSettings((s) => s.setWork);
+  const appLock = useSettings((s) => s.appLock);
+  const setAppLock = useSettings((s) => s.setAppLock);
   const { colors } = useTheme();
 
   const chooseLanguage = (next: LanguageSetting) => {
@@ -59,6 +62,19 @@ export default function ProfileScreen() {
     // First stop: setting the usual hours.
     if (on) router.push('/work/settings');
   };
+  // Both ways need the owner: turning it on checks the prompt works, turning it off keeps others from doing it.
+  const toggleAppLock = async (on: boolean) => {
+    if (on && !(await canUseAppLock())) {
+      Alert.alert(
+        t('No screen lock on this phone'),
+        t('Set up a fingerprint, face or PIN in your phone’s settings first.')
+      );
+      return;
+    }
+    const result = await authenticate();
+    if (result === 'ok' || (!on && result === 'unavailable')) setAppLock(on);
+  };
+
   return (
     <Screen title={t('Profile')}>
       <Card>
@@ -122,6 +138,25 @@ export default function ProfileScreen() {
             <TextLink label={t('Work settings')} onPress={() => router.push('/work/settings')} />
           </View>
         )}
+      </Card>
+      <Card>
+        <View className="flex-row items-center justify-between gap-3">
+          <AppText weight="semi" className="flex-1 text-lg">
+            {t('App lock')}
+          </AppText>
+          <Switch
+            accessibilityLabel={t('App lock')}
+            value={appLock}
+            onValueChange={(on) => void toggleAppLock(on)}
+            trackColor={{ true: colors.accent, false: colors.raised }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+        <AppText tone="muted" className="pt-1 text-sm">
+          {t(
+            'Asks for your fingerprint, face or phone PIN when you open Bloceq, and when you come back after more than a minute.'
+          )}
+        </AppText>
       </Card>
       <Card>
         <AppText weight="semi" className="text-lg">

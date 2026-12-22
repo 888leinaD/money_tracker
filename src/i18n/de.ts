@@ -108,7 +108,6 @@ export const de: Dictionary = {
   'Create budgets for what you want to keep an eye on: a category like Eating out, a tag like #with-friends, or both together.':
     'Lege Budgets für das an, was du im Blick behalten willst: eine Kategorie wie Auswärts essen, einen Tag wie #mit-freunden oder beides zusammen.',
   'Create category': 'Kategorie anlegen',
-  'CSV files for Excel and Sheets': 'CSV-Dateien für Excel und Sheets',
   Currency: 'Währung',
   'Currency, language and appearance': 'Währung, Sprache und Darstellung',
   Custom: 'Eigene',
@@ -227,7 +226,6 @@ export const de: Dictionary = {
   Icon: 'Symbol',
   'Icon {name}': 'Symbol {name}',
   Import: 'Import',
-  'Import and export': 'Import und Export',
   'Import CSV': 'CSV importieren',
   'Includes {amount} you owe': 'Enthält {amount}, die du schuldest',
   Income: 'Einnahmen',
@@ -578,4 +576,32 @@ export const de: Dictionary = {
   '{now} now · {before} before': '{now} jetzt · {before} vorher',
   '{paid} of {total} paid back': '{paid} von {total} zurückgezahlt',
   '{percent}% used': '{percent} % genutzt',
+  'Backup and export': 'Sicherung und Export',
+  'Backup file and CSV for Excel': 'Sicherungsdatei und CSV für Excel',
+  Backup: 'Sicherung',
+  'Saves everything in Bloceq in one file: transactions, budgets, goals, loans, work hours and settings. Keep it somewhere safe, like Google Drive or your computer, to move to a new phone or recover after losing one. Receipt photos stay in your gallery.':
+    'Speichert alles aus Bloceq in einer Datei: Buchungen, Budgets, Ziele, Darlehen, Arbeitszeiten und Einstellungen. Bewahre sie sicher auf, etwa in Google Drive oder auf deinem Computer, um sie auf ein neues Handy zu übertragen oder nach einem Verlust wiederherzustellen. Belegfotos bleiben in deiner Galerie.',
+  'Save backup': 'Sicherung speichern',
+  'Restore backup': 'Sicherung wiederherstellen',
+  'Save or send the backup': 'Sicherung speichern oder senden',
+  'Could not save the backup': 'Sicherung konnte nicht gespeichert werden',
+  'Replace everything with this backup?': 'Alles durch diese Sicherung ersetzen?',
+  'Backup from {date} with {number} transactions. Everything now in Bloceq will be replaced.':
+    'Sicherung vom {date}, Buchungen: {number}. Alles, was jetzt in Bloceq ist, wird ersetzt.',
+  Restore: 'Wiederherstellen',
+  'Backup restored.': 'Sicherung wiederhergestellt.',
+  'Could not restore': 'Wiederherstellung fehlgeschlagen',
+  'The backup is damaged. Nothing was changed.': 'Die Sicherung ist beschädigt. Es wurde nichts geändert.',
+  'This backup was made by a newer Bloceq. Update the app first.':
+    'Diese Sicherung stammt aus einer neueren Bloceq-Version. Aktualisiere zuerst die App.',
+  'This file is not a Bloceq backup.': 'Diese Datei ist keine Bloceq-Sicherung.',
+  'App lock': 'App-Sperre',
+  'Asks for your fingerprint, face or phone PIN when you open Bloceq, and when you come back after more than a minute.':
+    'Fragt nach Fingerabdruck, Gesicht oder Handy-PIN, wenn du Bloceq öffnest und wenn du nach mehr als einer Minute zurückkommst.',
+  'Unlock Bloceq': 'Bloceq entsperren',
+  'Bloceq is locked': 'Bloceq ist gesperrt',
+  Unlock: 'Entsperren',
+  'No screen lock on this phone': 'Keine Displaysperre auf diesem Handy',
+  'Set up a fingerprint, face or PIN in your phone’s settings first.':
+    'Richte zuerst in den Einstellungen deines Handys einen Fingerabdruck, dein Gesicht oder eine PIN ein.',
 };

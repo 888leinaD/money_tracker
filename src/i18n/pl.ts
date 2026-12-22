@@ -113,7 +113,6 @@ export const pl: Dictionary = {
   'Create budgets for what you want to keep an eye on: a category like Eating out, a tag like #with-friends, or both together.':
     'Twórz budżety dla tego, co chcesz mieć na oku: kategorii jak Jedzenie na mieście, tagu jak #ze-znajomymi albo obu naraz.',
   'Create category': 'Utwórz kategorię',
-  'CSV files for Excel and Sheets': 'Pliki CSV do Excela i Arkuszy',
   Currency: 'Waluta',
   'Currency, language and appearance': 'Waluta, język i wygląd',
   Custom: 'Własny',
@@ -232,7 +231,6 @@ export const pl: Dictionary = {
   Icon: 'Ikona',
   'Icon {name}': 'Ikona {name}',
   Import: 'Import',
-  'Import and export': 'Import i eksport',
   'Import CSV': 'Importuj CSV',
   'Includes {amount} you owe': 'Zawiera {amount}, które jesteś winien',
   Income: 'Przychody',
@@ -585,4 +583,32 @@ export const pl: Dictionary = {
   '{now} now · {before} before': '{now} teraz · {before} wcześniej',
   '{paid} of {total} paid back': 'Spłacono {paid} z {total}',
   '{percent}% used': 'Wykorzystano {percent}%',
+  'Backup and export': 'Kopia zapasowa i eksport',
+  'Backup file and CSV for Excel': 'Plik kopii i CSV do Excela',
+  Backup: 'Kopia zapasowa',
+  'Saves everything in Bloceq in one file: transactions, budgets, goals, loans, work hours and settings. Keep it somewhere safe, like Google Drive or your computer, to move to a new phone or recover after losing one. Receipt photos stay in your gallery.':
+    'Zapisuje wszystko z Bloceq w jednym pliku: transakcje, budżety, cele, pożyczki, godziny pracy i ustawienia. Przechowuj go w bezpiecznym miejscu, na przykład na Dysku Google lub komputerze, aby przenieść dane na nowy telefon lub odzyskać je po jego utracie. Zdjęcia paragonów zostają w galerii.',
+  'Save backup': 'Zapisz kopię',
+  'Restore backup': 'Przywróć z kopii',
+  'Save or send the backup': 'Zapisz lub wyślij kopię',
+  'Could not save the backup': 'Nie udało się zapisać kopii',
+  'Replace everything with this backup?': 'Zastąpić wszystko tą kopią?',
+  'Backup from {date} with {number} transactions. Everything now in Bloceq will be replaced.':
+    'Kopia z {date}, liczba transakcji: {number}. Wszystko, co jest teraz w Bloceq, zostanie zastąpione.',
+  Restore: 'Przywróć',
+  'Backup restored.': 'Kopia została przywrócona.',
+  'Could not restore': 'Nie udało się przywrócić',
+  'The backup is damaged. Nothing was changed.': 'Kopia jest uszkodzona. Nic nie zostało zmienione.',
+  'This backup was made by a newer Bloceq. Update the app first.':
+    'Ta kopia pochodzi z nowszej wersji Bloceq. Najpierw zaktualizuj aplikację.',
+  'This file is not a Bloceq backup.': 'Ten plik nie jest kopią Bloceq.',
+  'App lock': 'Blokada aplikacji',
+  'Asks for your fingerprint, face or phone PIN when you open Bloceq, and when you come back after more than a minute.':
+    'Prosi o odcisk palca, twarz lub PIN telefonu przy otwieraniu Bloceq i po powrocie po ponad minucie.',
+  'Unlock Bloceq': 'Odblokuj Bloceq',
+  'Bloceq is locked': 'Bloceq jest zablokowany',
+  Unlock: 'Odblokuj',
+  'No screen lock on this phone': 'Ten telefon nie ma blokady ekranu',
+  'Set up a fingerprint, face or PIN in your phone’s settings first.':
+    'Najpierw ustaw odcisk palca, twarz lub PIN w ustawieniach telefonu.',
 };
