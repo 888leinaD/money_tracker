@@ -2,6 +2,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { Platform, Pressable } from 'react-native';
 
 import { dayLabel, timeLabel } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme/theme';
 
 import { AppText } from './app-text';
@@ -31,7 +32,7 @@ export function DateTimeButton({ mode, value, onChange, allowFuture }: Props) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Change ${mode}, ${text}`}
+      accessibilityLabel={mode === 'date' ? t('Change date, {text}', { text }) : t('Change time, {text}', { text })}
       onPress={() =>
         DateTimePickerAndroid.open({
           mode,

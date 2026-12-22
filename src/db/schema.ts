@@ -32,7 +32,7 @@ export const transactions = sqliteTable(
     recurringId: integer('recurring_id').references(() => recurring.id, {
       onDelete: 'set null',
     }),
-    /** The receipt photo's id in the phone's gallery, in the money_tracker album. */
+    /** The receipt photo's id in the phone's gallery, in the Bloceq album (older photos: money_tracker). */
     photoId: text('photo_id'),
     /** Where to load the photo from. Kept with the id, because a gallery id alone can't be shown. */
     photoUri: text('photo_uri'),

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { DateTimeButton } from './date-time-button';
 import { FormRow } from './form-screen';
 
@@ -7,7 +8,7 @@ type Props = { first: Date; last: Date; onChange: (first: Date, last: Date) => v
 export function DateRangeFields({ first, last, onChange }: Props) {
   return (
     <>
-      <FormRow label="First day">
+      <FormRow label={t('First day')}>
         <DateTimeButton
           mode="date"
           allowFuture
@@ -15,7 +16,7 @@ export function DateRangeFields({ first, last, onChange }: Props) {
           onChange={(date) => onChange(date, date > last ? date : last)}
         />
       </FormRow>
-      <FormRow label="Last day">
+      <FormRow label={t('Last day')}>
         <DateTimeButton
           mode="date"
           allowFuture

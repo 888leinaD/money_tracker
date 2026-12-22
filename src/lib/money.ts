@@ -1,9 +1,10 @@
+import { currentLocale } from './i18n';
 import { useSettings } from './settings';
 
 /** All amounts are whole cents, so sums never pick up floating point errors. */
 export function formatMoney(cents: number, currency: string, options: { sign?: boolean } = {}) {
   // "|| 0" turns negative zero into zero, which would otherwise read "-€0.00".
-  const text = new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100 || 0);
+  const text = new Intl.NumberFormat(currentLocale(), { style: 'currency', currency }).format(cents / 100 || 0);
   // Added by hand because Android formats zero as "+$0.00" with signDisplay: 'exceptZero'.
   return options.sign && cents > 0 ? `+${text}` : text;
 }

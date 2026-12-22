@@ -20,13 +20,15 @@ import { useDbQuery } from '@/db/use-db-query';
 import { getDaysOff, getWorkEntries } from '@/db/work';
 import { toCsv } from '@/lib/csv';
 import { addDays, dayLabel, startOfDay, timeLabel } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { useMoney } from '@/lib/money';
 import { periodRange, rangeLabel } from '@/lib/period';
 import { useSettings } from '@/lib/settings';
 import type { Bucket } from '@/lib/stats';
 import {
   clockText,
-  dayOffLabels,
+  dayOffKinds,
+  dayOffLabel,
   hoursText,
   isWorkday,
   usualMinutes,
@@ -59,9 +61,9 @@ export default function WorkScreen() {
 
   if (!work.enabled) {
     return (
-      <Page title="Work hours">
+      <Page title={t('Work hours')}>
         <AppText tone="muted" className="px-2 text-base">
-          Work hours is turned off. Turn it on in Settings.
+          {t('Work hours is turned off. Turn it on in Settings.')}
         </AppText>
       </Page>
     );
@@ -92,11 +94,11 @@ export default function WorkScreen() {
 
   return (
     <Page
-      title="Work hours"
+      title={t('Work hours')}
       actions={
         <>
-          <IconButton label="Add hours" Icon={Plus} onPress={() => setAdding(true)} />
-          <IconButton label="Work settings" Icon={SettingsIcon} onPress={() => router.push('/work/settings')} />
+          <IconButton label={t('Add hours')} Icon={Plus} onPress={() => setAdding(true)} />
+          <IconButton label={t('Work settings')} Icon={SettingsIcon} onPress={() => router.push('/work/settings')} />
         </>
       }>
       {running && <ClockCard />}
@@ -111,7 +113,7 @@ export default function WorkScreen() {
 
       <Card>
         <AppText tone="muted" className="text-sm">
-          Worked
+          {t('Worked')}
         </AppText>
         <AppText weight="strong" className="pt-1 text-4xl">
           {hoursText(stats.worked)}
@@ -119,20 +121,24 @@ export default function WorkScreen() {
         {stats.expected > 0 && (
           <AppText tone={overtime >= 0 ? 'positive' : 'negative'} weight="medium" className="pt-1 text-sm">
             {overtime === 0
-              ? 'Exactly your usual hours'
-              : `${hoursText(Math.abs(overtime))} ${overtime > 0 ? 'overtime' : 'under your usual hours'}`}
+              ? t('Exactly your usual hours')
+              : overtime > 0
+                ? t('{hours} overtime', { hours: hoursText(overtime) })
+                : t('{hours} under your usual hours', { hours: hoursText(-overtime) })}
             <AppText tone="muted" className="text-sm">
               {' '}
-              · usual {hoursText(stats.expected)}
-              {running ? ' so far' : ''}
+              ·{' '}
+              {running
+                ? t('usual {hours} so far', { hours: hoursText(stats.expected) })
+                : t('usual {hours}', { hours: hoursText(stats.expected) })}
             </AppText>
           </AppText>
         )}
         <View className="flex-row flex-wrap gap-x-6 gap-y-3 pt-4">
-          <Stat label="Days worked" value={String(stats.daysWorked)} />
-          <Stat label="Average day" value={stats.daysWorked ? hoursText(stats.worked / stats.daysWorked) : '–'} />
+          <Stat label={t('Days worked')} value={String(stats.daysWorked)} />
+          <Stat label={t('Average day')} value={stats.daysWorked ? hoursText(stats.worked / stats.daysWorked) : '–'} />
           <Stat
-            label="Usual times"
+            label={t('Usual times')}
             value={
               stats.averageStart === null
                 ? '–'
@@ -140,7 +146,7 @@ export default function WorkScreen() {
             }
           />
           {work.hourlyRateCents !== null && (
-            <Stat label="Earned" value={money(Math.round((stats.worked / 60) * work.hourlyRateCents))} />
+            <Stat label={t('Earned')} value={money(Math.round((stats.worked / 60) * work.hourlyRateCents))} />
           )}
         </View>
       </Card>
@@ -150,34 +156,35 @@ export default function WorkScreen() {
       {stats.perDay.size > 0 && (
         <Card>
           <AppText weight="semi" accessibilityRole="header" className="pb-2 text-lg">
-            Each day
+            {t('Each day')}
           </AppText>
           <TimeBars
             key={range.from.getTime()}
             buckets={dayBuckets(range, stats)}
             format={hoursText}
             axisFormat={shortHours}
-            summary={`Usual day: ${hoursText(usualMinutes(work))}. Tap a bar for that day.`}
+            summary={t('Usual day: {hours}. Tap a bar for that day.', { hours: hoursText(usualMinutes(work)) })}
           />
         </Card>
       )}
 
       <Card>
         <AppText weight="semi" accessibilityRole="header" className="pb-2 text-lg">
-          Days off
+          {t('Days off')}
         </AppText>
         <AppText className="text-base">
-          Vacation: {vacationUsed} of {work.vacationDaysPerYear} days used in {range.from.getFullYear()},{' '}
-          {Math.max(work.vacationDaysPerYear - vacationUsed, 0)} left
+          {t('Vacation: {used} of {count} days used in {year}, {left} left', {
+            used: vacationUsed,
+            count: work.vacationDaysPerYear,
+            year: range.from.getFullYear(),
+            left: Math.max(work.vacationDaysPerYear - vacationUsed, 0),
+          })}
         </AppText>
         <AppText tone="muted" className="pt-1 text-sm">
-          This month:{' '}
-          {(Object.keys(dayOffLabels) as (keyof typeof dayOffLabels)[])
-            .map((type) => `${stats.daysOff[type]} ${dayOffLabels[type].toLowerCase()}`)
-            .join(' · ')}
+          {t('This month:')} {dayOffKinds.map((type) => `${dayOffLabel(type)} ${stats.daysOff[type]}`).join(' · ')}
         </AppText>
         <AppText tone="muted" className="pt-2 text-xs">
-          Mark a day off by tapping it below. Days off don&apos;t count against your usual hours.
+          {t("Mark a day off by tapping it below. Days off don't count against your usual hours.")}
         </AppText>
       </Card>
 
@@ -185,7 +192,7 @@ export default function WorkScreen() {
 
       <View className="items-center py-2">
         <TextLink
-          label="Export this month as CSV"
+          label={t('Export this month as CSV')}
           onPress={() => exportMonth(rangeLabel('month', offset, range), data.entries, data.daysOff)}
         />
       </View>
@@ -215,20 +222,20 @@ function CompareCard({ stats, before, running }: { stats: WorkStats; before: Wor
   return (
     <Card>
       <AppText weight="semi" accessibilityRole="header" className="pb-2 text-lg">
-        Compared with last month
+        {t('Compared with last month')}
       </AppText>
-      <Row label="Worked" now={hoursText(stats.worked)} before={hoursText(before.worked)} change={change} />
-      <Row label="Days worked" now={String(stats.daysWorked)} before={String(before.daysWorked)} />
+      <Row label={t('Worked')} now={hoursText(stats.worked)} before={hoursText(before.worked)} change={change} />
+      <Row label={t('Days worked')} now={String(stats.daysWorked)} before={String(before.daysWorked)} />
       <Row
-        label="Overtime"
+        label={t('Overtime')}
         now={hoursText(overtimeNow)}
         before={hoursText(overtimeBefore)}
         change={overtimeNow - overtimeBefore}
       />
-      <Row label="Sick days" now={String(stats.daysOff.sick)} before={String(before.daysOff.sick)} />
+      <Row label={t('Sick days')} now={String(stats.daysOff.sick)} before={String(before.daysOff.sick)} />
       {running && (
         <AppText tone="muted" className="pt-2 text-xs">
-          Up to the same day of last month, so the two are fair to compare.
+          {t('Up to the same day of last month, so the two are fair to compare.')}
         </AppText>
       )}
     </Card>
@@ -298,12 +305,12 @@ function DayList({
   return (
     <Card>
       <AppText weight="semi" accessibilityRole="header" className="pb-1 text-lg">
-        Days
+        {t('Days')}
       </AppText>
       {rows.map(({ day, own, off }) => {
         const minutes = own.reduce((sum, entry) => sum + workedMinutes(entry, now), 0);
         const times = own
-          .map((entry) => `${timeLabel(entry.startedAt)} – ${entry.endedAt ? timeLabel(entry.endedAt) : 'now'}`)
+          .map((entry) => `${timeLabel(entry.startedAt)} – ${entry.endedAt ? timeLabel(entry.endedAt) : t('now')}`)
           .join(', ');
         return (
           <Pressable
@@ -316,7 +323,7 @@ function DayList({
                 {dayLabel(day)}
               </AppText>
               <AppText tone="muted" numberOfLines={1} className="text-sm">
-                {[off && dayOffLabels[off.type], times || (!off && 'Nothing clocked')].filter(Boolean).join(' · ')}
+                {[off && dayOffLabel(off.type), times || (!off && t('Nothing clocked'))].filter(Boolean).join(' · ')}
               </AppText>
             </View>
             <AppText weight="semi" tone={minutes === 0 && !off ? 'muted' : 'content'} className="text-base">
@@ -350,11 +357,11 @@ async function exportMonth(label: string, entries: WorkEntry[], daysOff: DayOff[
     })),
     ...daysOff.map((off) => ({
       at: off.day.getTime(),
-      cells: [dateText(off.day), '', '', '', '0.00', dayOffLabels[off.type], off.note ?? ''],
+      cells: [dateText(off.day), '', '', '', '0.00', dayOffLabel(off.type), off.note ?? ''],
     })),
   ].sort((a, b) => a.at - b.at);
   if (rows.length === 0) {
-    Alert.alert('Nothing to export', 'This month has no hours or days off yet.');
+    Alert.alert(t('Nothing to export'), t('This month has no hours or days off yet.'));
     return;
   }
   try {
@@ -363,14 +370,17 @@ async function exportMonth(label: string, entries: WorkEntry[], daysOff: DayOff[
     file.create();
     await file.write(
       '\uFEFF' +
-        toCsv([['Date', 'Start', 'End', 'Break (min)', 'Hours', 'Day off', 'Note'], ...rows.map((row) => row.cells)])
+        toCsv([
+          [t('Date'), t('Start'), t('End'), t('Break (min)'), t('Hours'), t('Day off'), t('Note')],
+          ...rows.map((row) => row.cells),
+        ])
     );
     await Sharing.shareAsync(file.uri, {
       mimeType: 'text/csv',
-      dialogTitle: 'Save or send the CSV file',
+      dialogTitle: t('Save or send the CSV file'),
       UTI: 'public.comma-separated-values-text',
     });
   } catch {
-    Alert.alert('Could not export', 'Please try again.');
+    Alert.alert(t('Could not export'), t('Please try again.'));
   }
 }

@@ -6,6 +6,7 @@ import { Platform, View } from 'react-native';
 import { clockIn, clockOut, getActiveEntry, getWorkEntries } from '@/db/work';
 import { useDbQuery } from '@/db/use-db-query';
 import { addDays, startOfDay, timeLabel } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { hoursText, isWorkday, usualShift, workedMinutes } from '@/lib/work';
 import { syncWorkReminders } from '@/lib/work-reminders';
@@ -51,23 +52,32 @@ export function ClockCard({ showLink }: { showLink?: boolean }) {
     <Card>
       <View className="flex-row items-center justify-between pb-1">
         <AppText tone="muted" className="text-sm">
-          {active ? 'At work' : 'Not at work'}
+          {active ? t('At work') : t('Not at work')}
         </AppText>
-        {showLink && <TextLink label="Work hours" onPress={() => router.push('/work')} />}
+        {showLink && <TextLink label={t('Work hours')} onPress={() => router.push('/work')} />}
       </View>
       <AppText weight="strong" className="text-4xl">
         {active ? hoursText(workedMinutes(active, now)) : hoursText(todayMinutes)}
       </AppText>
       <AppText tone="muted" className="pb-4 pt-1 text-sm">
         {active
-          ? `Since ${timeLabel(active.startedAt)}${plannedEnd ? ` · until ${timeLabel(plannedEnd)}` : ''}`
+          ? plannedEnd
+            ? t('Since {start} · until {end}', { start: timeLabel(active.startedAt), end: timeLabel(plannedEnd) })
+            : t('Since {start}', { start: timeLabel(active.startedAt) })
           : todayMinutes > 0
-            ? 'Worked today'
+            ? t('Worked today')
             : usual
-              ? `Usual hours today: ${timeLabel(usual.startedAt)} – ${timeLabel(usual.endedAt)}`
-              : 'Nothing worked today'}
+              ? t('Usual hours today: {start} – {end}', {
+                  start: timeLabel(usual.startedAt),
+                  end: timeLabel(usual.endedAt),
+                })
+              : t('Nothing worked today')}
       </AppText>
-      <Button label={active ? 'Clock out' : 'Clock in'} variant={active ? 'secondary' : 'primary'} onPress={toggle} />
+      <Button
+        label={active ? t('Clock out') : t('Clock in')}
+        variant={active ? 'secondary' : 'primary'}
+        onPress={toggle}
+      />
     </Card>
   );
 }

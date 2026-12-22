@@ -6,6 +6,7 @@ import { getCategories, getTags } from '@/db/labels';
 import type { Kind } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
 import { describeFilter } from '@/lib/filter';
+import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme/theme';
 
 import { AppText } from './app-text';
@@ -31,7 +32,7 @@ export function FilterBar({ value, kind, onChange }: Props) {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Filter by category and tag"
+        accessibilityLabel={t('Filter by category and tag')}
         onPress={() => setOpen(true)}
         className={`min-h-14 flex-row items-center gap-3 rounded-2xl border px-4 py-2 active:opacity-70 ${
           active ? 'border-accent bg-accent/15' : 'border-line bg-surface'
@@ -39,7 +40,7 @@ export function FilterBar({ value, kind, onChange }: Props) {
         <ListFilter color={active ? colors.accent : colors.muted} size={20} />
         <View className="flex-1">
           <AppText weight="medium" tone={active ? 'accent' : 'muted'} numberOfLines={2} className="text-base">
-            {active ? text : 'All categories and tags'}
+            {active ? text : t('All categories and tags')}
           </AppText>
         </View>
       </Pressable>

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View, type TextInputProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/lib/i18n';
 import { useBottomGap } from '@/lib/use-bottom-gap';
 import { useTheme } from '@/theme/theme';
 
@@ -39,14 +40,12 @@ export function FormScreen({ heading, saveLabel, missing, onSave, children }: Pr
             <AppText weight="strong" accessibilityRole="header" className="flex-1 text-2xl">
               {heading}
             </AppText>
-            <IconButton label="Close" Icon={X} onPress={closeForm} />
+            <IconButton label={t('Close')} Icon={X} onPress={closeForm} />
           </View>
           {children}
         </View>
       </ScrollView>
-      <View
-        className="w-full max-w-xl self-center border-t border-line px-5 pt-3"
-        style={{ paddingBottom: bottomGap }}>
+      <View className="w-full max-w-xl self-center border-t border-line px-5 pt-3" style={{ paddingBottom: bottomGap }}>
         <Button label={missing ?? saveLabel} disabled={Boolean(missing)} onPress={onSave} />
       </View>
     </KeyboardAvoidingView>
@@ -57,7 +56,7 @@ export function AmountInput(props: TextInputProps) {
   const { colors, isDark } = useTheme();
   return (
     <TextInput
-      accessibilityLabel="Amount"
+      accessibilityLabel={t('Amount')}
       placeholder="0.00"
       placeholderTextColor={colors.muted}
       selectionColor={colors.accent}

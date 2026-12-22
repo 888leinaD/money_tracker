@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Album, Asset, requestPermissionsAsync } from 'expo-media-library';
 
 /** The album on the phone that receipt photos are saved in. */
-export const ALBUM = 'money_tracker';
+export const ALBUM = 'Bloceq';
 
 /** `id` is the photo's id in the gallery. It is null when the photo could only be kept inside the app. */
 export type Photo = { id: string | null; uri: string };
@@ -11,7 +11,7 @@ export type Photo = { id: string | null; uri: string };
 export type PhotoResult =
   { status: 'saved'; photo: Photo; inGallery: boolean } | { status: 'canceled' } | { status: 'no-camera' };
 
-/** Opens the camera and saves the photo in the money_tracker album. */
+/** Opens the camera and saves the photo in the Bloceq album. */
 export async function takeReceiptPhoto(): Promise<PhotoResult> {
   const camera = await ImagePicker.requestCameraPermissionsAsync();
   if (!camera.granted) return { status: 'no-camera' };

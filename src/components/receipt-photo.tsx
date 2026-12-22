@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Image, Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/lib/i18n';
 import { takeReceiptPhoto, type Photo } from '@/lib/receipt-photo';
 
 import { AppText } from './app-text';
@@ -19,7 +20,7 @@ export function ReceiptPhoto({ photo, onChange }: Props) {
   const take = async () => {
     const result = await takeReceiptPhoto().catch(() => null);
     if (result?.status === 'no-camera') {
-      Alert.alert('No camera access', 'Allow Money Tracker to use the camera in your phone settings.');
+      Alert.alert(t('No camera access'), t('Allow Bloceq to use the camera in your phone settings.'));
     } else if (result?.status === 'saved') {
       setBroken(false);
       onChange(result.photo);
@@ -28,8 +29,8 @@ export function ReceiptPhoto({ photo, onChange }: Props) {
 
   return (
     <Section
-      title="Receipt photo"
-      action={photo ? { label: 'Remove photo', onPress: () => onChange(null) } : undefined}>
+      title={t('Receipt photo')}
+      action={photo ? { label: t('Remove photo'), onPress: () => onChange(null) } : undefined}>
       {photo ? (
         broken ? (
           <AppText tone="muted" className="text-sm">
@@ -38,7 +39,7 @@ export function ReceiptPhoto({ photo, onChange }: Props) {
         ) : (
           <Pressable
             accessibilityRole="imagebutton"
-            accessibilityLabel="Open receipt photo"
+            accessibilityLabel={t('Open receipt photo')}
             onPress={() => setOpen(true)}>
             <Image
               source={{ uri: photo.uri }}
@@ -49,7 +50,7 @@ export function ReceiptPhoto({ photo, onChange }: Props) {
           </Pressable>
         )
       ) : (
-        <Button variant="secondary" label="Take a photo" onPress={take} />
+        <Button variant="secondary" label={t('Take a photo')} onPress={take} />
       )}
       {photo && open && <FullPhoto uri={photo.uri} onClose={() => setOpen(false)} />}
     </Section>
@@ -61,11 +62,11 @@ function FullPhoto({ uri, onClose }: { uri: string; onClose: () => void }) {
   return (
     <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <View className="flex-1 bg-black">
-        <Image source={{ uri }} resizeMode="contain" accessibilityLabel="Receipt photo" style={{ flex: 1 }} />
+        <Image source={{ uri }} resizeMode="contain" accessibilityLabel={t('Receipt photo')} style={{ flex: 1 }} />
         {/* Fixed colours: the theme's variables don't reach inside this modal, and the photo is on black anyway. */}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close photo"
+          accessibilityLabel={t('Close photo')}
           onPress={onClose}
           hitSlop={8}
           className="absolute right-4 h-11 w-11 items-center justify-center rounded-full bg-white active:opacity-70"

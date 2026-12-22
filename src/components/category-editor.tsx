@@ -4,6 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { saveCategory } from '@/db/labels';
 import type { Category, Kind } from '@/db/schema';
 import { cn } from '@/lib/cn';
+import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme/theme';
 
 import { AppText } from './app-text';
@@ -43,8 +44,8 @@ export function CategoryEditor({ kind, initial, initialName = '', onSaved, onDel
             <CategoryIcon icon={icon} color={color} />
             <View className="flex-1">
               <Field
-                accessibilityLabel="Category name"
-                placeholder="Category name"
+                accessibilityLabel={t('Category name')}
+                placeholder={t('Category name')}
                 value={name}
                 onChangeText={(text) => {
                   setName(text);
@@ -55,16 +56,16 @@ export function CategoryEditor({ kind, initial, initialName = '', onSaved, onDel
           </View>
           {taken && (
             <AppText tone="negative" className="text-sm">
-              You already have a category with this name.
+              {t('You already have a category with this name.')}
             </AppText>
           )}
-          <Section title="Icon">
+          <Section title={t('Icon')}>
             <View className="flex-row flex-wrap gap-2">
               {categoryIcons.map((key) => (
                 <Pressable
                   key={key}
                   accessibilityRole="button"
-                  accessibilityLabel={`Icon ${key}`}
+                  accessibilityLabel={t('Icon {name}', { name: key })}
                   accessibilityState={{ selected: key === icon }}
                   onPress={() => setIcon(key)}
                   className={cn(
@@ -76,13 +77,13 @@ export function CategoryEditor({ kind, initial, initialName = '', onSaved, onDel
               ))}
             </View>
           </Section>
-          <Section title="Colour">
+          <Section title={t('Colour')}>
             <View className="flex-row flex-wrap gap-2">
               {categoryColors.map((value, index) => (
                 <Pressable
                   key={value}
                   accessibilityRole="button"
-                  accessibilityLabel={`Colour ${index + 1}`}
+                  accessibilityLabel={t('Colour {number}', { number: index + 1 })}
                   accessibilityState={{ selected: value === color }}
                   onPress={() => setColor(value)}
                   className={cn(
@@ -94,13 +95,13 @@ export function CategoryEditor({ kind, initial, initialName = '', onSaved, onDel
               ))}
             </View>
           </Section>
-          {onDelete && <Button variant="danger" label="Delete category" onPress={onDelete} />}
+          {onDelete && <Button variant="danger" label={t('Delete category')} onPress={onDelete} />}
         </View>
       </ScrollView>
       {/* Outside the scrolling part, so it stays above the keyboard. */}
       <View className="px-5 pt-3">
         <Button
-          label={!name.trim() ? 'Enter a name' : initial ? 'Save changes' : 'Create category'}
+          label={!name.trim() ? t('Enter a name') : initial ? t('Save changes') : t('Create category')}
           disabled={!name.trim()}
           onPress={save}
         />

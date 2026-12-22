@@ -5,6 +5,7 @@ import { BudgetForm } from '@/components/budget-form';
 import { closeForm } from '@/components/form-screen';
 import { deleteBudget, getBudget, saveBudget } from '@/db/budgets';
 import { confirmDestructive } from '@/lib/confirm';
+import { t } from '@/lib/i18n';
 
 export default function EditBudgetScreen() {
   const params = useLocalSearchParams<{ id?: string; kind?: string }>();
@@ -25,9 +26,9 @@ export default function EditBudgetScreen() {
           ? undefined
           : () =>
               confirmDestructive({
-                title: 'Delete this budget?',
-                message: 'Your transactions stay. Only the budget is removed.',
-                action: 'Delete',
+                title: t('Delete this budget?'),
+                message: t('Your transactions stay. Only the budget is removed.'),
+                action: t('Delete'),
                 onConfirm: () => {
                   deleteBudget(id);
                   // The budget's own screen is gone too, so skip past it.

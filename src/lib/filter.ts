@@ -1,5 +1,7 @@
 import type { Kind } from '@/db/schema';
 
+import { t } from './i18n';
+
 /** What to look at. Budgets, Analysis and the transaction list all use this one shape. */
 export type Filter = {
   categoryIds: number[];
@@ -29,6 +31,7 @@ export function decodeFilter(text: string | undefined): Filter {
 
 /** "Eating out · #with-friends or #vacation" */
 export function describeFilter(categories: string[], tags: string[], tagMatch: Filter['tagMatch']) {
-  const tagText = tags.map((tag) => `#${tag}`).join(tagMatch === 'all' ? ' + ' : ' or ');
-  return [categories.join(' or '), tagText].filter(Boolean).join(' · ');
+  const or = ` ${t('or')} `;
+  const tagText = tags.map((tag) => `#${tag}`).join(tagMatch === 'all' ? ' + ' : or);
+  return [categories.join(or), tagText].filter(Boolean).join(' · ');
 }

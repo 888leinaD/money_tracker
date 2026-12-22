@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SideMenuHost } from '@/components/side-menu';
 
 import { useDatabaseReady } from '@/db/use-database-ready';
+import { useSettings } from '@/lib/settings';
 import { setUpNotifications } from '@/lib/work-reminders';
 import { useTheme } from '@/theme/theme';
 
@@ -34,6 +35,7 @@ function openFromNotification(response: Notifications.NotificationResponse | nul
 export default function RootLayout() {
   const theme = useTheme();
   const databaseReady = useDatabaseReady();
+  const language = useSettings((s) => s.language);
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -64,8 +66,9 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {/* NativeWind's theme variables only work on its own wrapped View. */}
-      <View style={[{ flex: 1, backgroundColor: theme.colors.bg }, theme.vars]}>
+      {/* NativeWind's theme variables only work on its own wrapped View.
+          Keyed by language: changing it redraws every screen in the new language. */}
+      <View key={language} style={[{ flex: 1, backgroundColor: theme.colors.bg }, theme.vars]}>
         <StatusBar style={theme.isDark ? 'light' : 'dark'} />
         <Stack
           screenOptions={{

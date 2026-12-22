@@ -4,7 +4,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { BudgetProgress } from '@/components/budget-card';
+import { BudgetProgress, budgetName } from '@/components/budget-card';
 import { breakdownRows, openBreakdown, openTransactions, type BreakdownBy } from '@/components/breakdown';
 import { RankBars, TimeBars, type BarRow } from '@/components/charts';
 import { DateRangeFields } from '@/components/date-range-fields';
@@ -24,6 +24,7 @@ import { emptyFilter, encodeFilter, type Filter } from '@/lib/filter';
 import { useMoney } from '@/lib/money';
 import { contains, customRange, periodRange, previousRange, rangeLabel, type Period } from '@/lib/period';
 import { sumAbsolute, toBuckets } from '@/lib/stats';
+import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme/theme';
 
 const TOP = 3;
@@ -90,11 +91,11 @@ function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: n
 
   const label = rangeLabel(period, offset, range);
   return (
-    <Screen title="Analysis">
+    <Screen title={t('Analysis')}>
       <Segmented
         options={[
-          { value: 'expense', label: 'Spending' },
-          { value: 'income', label: 'Income' },
+          { value: 'expense', label: t('Spending') },
+          { value: 'income', label: t('Income') },
         ]}
         value={kind}
         onChange={(next) => {
@@ -107,10 +108,10 @@ function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: n
       <FilterBar value={labels} kind={kind} onChange={chooseLabels} />
       <Segmented
         options={[
-          { value: 'week', label: 'Week' },
-          { value: 'month', label: 'Month' },
-          { value: 'year', label: 'Year' },
-          { value: 'custom', label: 'Custom' },
+          { value: 'week', label: t('Week') },
+          { value: 'month', label: t('Month') },
+          { value: 'year', label: t('Year') },
+          { value: 'custom', label: t('Custom') },
         ]}
         value={period}
         onChange={choosePeriod}
@@ -154,68 +155,77 @@ function Analysis({ budgetId, startOffset }: { budgetId?: string; startOffset: n
       <>
         <Card>
           <AppText tone="muted" className="text-sm">
-            {kind === 'expense' ? 'Spent' : 'Received'}
+            {kind === 'expense' ? t('Spent') : t('Received')}
           </AppText>
           <AppText weight="strong" adjustsFontSizeToFit numberOfLines={1} className="pt-1 text-4xl">
             {money(total)}
           </AppText>
           <AppText tone="muted" className="pt-1 text-sm">
             {previous === 0
-              ? `Nothing to compare with in the ${unit} before`
-              : `${money(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than ${
-                  running ? `at this point in the ${unit} before` : `the ${unit} before`
-                }`}
+              ? t(`Nothing to compare with in the ${unit} before`)
+              : t(
+                  `{money} ${difference > 0 ? 'more' : 'less'} than ${running ? 'at this point in ' : ''}the ${unit} before`,
+                  { money: money(Math.abs(difference)) }
+                )}
           </AppText>
           {budget && (
             <View className="pt-4">
-              <BudgetProgress limitCents={budget.limitCents} spent={total} note={budget.name} />
+              <BudgetProgress limitCents={budget.limitCents} spent={total} note={budgetName(budget)} />
             </View>
           )}
         </Card>
         {items.length === 0 ? (
           <AppText tone="muted" className="px-2 text-base">
-            No {kind === 'expense' ? 'spending' : 'income'} here. Try another period or filter.
+            {kind === 'expense'
+              ? t('No spending here. Try another period or filter.')
+              : t('No income here. Try another period or filter.')}
           </AppText>
         ) : (
           <>
-            <ChartCard title="Over time">
+            <ChartCard title={t('Over time')}>
               <TimeBars key={encodeFilter(filter)} buckets={toBuckets(dataRange, items, labels.categoryIds)} />
             </ChartCard>
             <ChartCard
-              title="By category"
+              title={t('By category')}
               count={categoryRows.length}
               onMore={more('category')}
-              fewLabel="Show pie chart">
+              fewLabel={t('Show pie chart')}>
               <RankBars rows={categoryRows.slice(0, TOP)} total={total} />
             </ChartCard>
             <CompareCard
               kind={kind}
               now={categoryRows}
               before={breakdownRows('category', previousItems, beforeFilter, tags)}
-              title={`Compared with ${
+              title={
                 period === 'custom'
-                  ? 'the period before'
-                  : rangeLabel(period, offset - 1, before).replace(/^Last/, 'last')
-              }`}
-              note={running ? `Up to the same point in the ${unit} before, so the two are fair to compare.` : undefined}
+                  ? t('Compared with the period before')
+                  : offset === 0
+                    ? t(`Compared with last ${period}`)
+                    : t('Compared with {period}', { period: rangeLabel(period, offset - 1, before) })
+              }
+              note={
+                running ? t(`Up to the same point in the ${unit} before, so the two are fair to compare.`) : undefined
+              }
             />
             {tagRows.length > 0 && (
               <ChartCard
-                title="By tag"
+                title={t('By tag')}
                 count={tagRows.length}
                 onMore={more('tag')}
-                note="A transaction with several tags counts for each of them, so these can add up to more than 100%.">
+                note={t(
+                  'A transaction with several tags counts for each of them, so these can add up to more than 100%.'
+                )}>
                 <RankBars rows={tagRows.slice(0, TOP)} total={total} />
               </ChartCard>
             )}
             {placeRows.length > 0 && (
-              <ChartCard title="Top places" count={placeRows.length} onMore={more('place')}>
+              <ChartCard title={t('Top places')} count={placeRows.length} onMore={more('place')}>
                 <RankBars rows={placeRows.slice(0, TOP)} total={total} />
               </ChartCard>
             )}
             <View className="items-center py-2">
               <TextLink
-                label={`See ${items.length === 1 ? 'the transaction' : `all ${items.length} transactions`}`}
+                label={t('See all {count} transactions', { count: items.length })}
                 onPress={() => openTransactions(filter)}
               />
             </View>
@@ -260,7 +270,10 @@ function ChartCard({ title, note, count = 0, onMore, fewLabel, children }: Chart
       )}
       {onMore && (count > TOP || fewLabel) && (
         <View className="items-start pt-2">
-          <TextLink label={count > TOP ? `Show more (${count - TOP})` : fewLabel!} onPress={onMore} />
+          <TextLink
+            label={count > TOP ? t('Show more ({count})', { count: count - TOP }) : fewLabel!}
+            onPress={onMore}
+          />
         </View>
       )}
     </Card>
@@ -311,12 +324,12 @@ function CompareCard({ kind, now, before, title, note }: CompareProps) {
                 {row.label}
               </AppText>
               <AppText tone="muted" className="text-sm">
-                {money(nowCents)} now · {money(beforeCents)} before
+                {t('{now} now · {before} before', { now: money(nowCents), before: money(beforeCents) })}
               </AppText>
             </View>
             <AppText weight="semi" tone={change === 0 ? 'muted' : good ? 'positive' : 'negative'} className="text-sm">
               {change === 0
-                ? 'Same'
+                ? t('Same')
                 : `${change > 0 ? '+' : '−'}${money(Math.abs(change))}${percent !== null ? ` (${percent}%)` : ''}`}
             </AppText>
           </Pressable>
@@ -329,7 +342,10 @@ function CompareCard({ kind, now, before, title, note }: CompareProps) {
       )}
       {rows.length > TOP + 2 && (
         <View className="items-start pt-2">
-          <TextLink label={all ? 'Show less' : `Show more (${rows.length - TOP - 2})`} onPress={() => setAll(!all)} />
+          <TextLink
+            label={all ? t('Show less') : t('Show more ({count})', { count: rows.length - TOP - 2 })}
+            onPress={() => setAll(!all)}
+          />
         </View>
       )}
     </Card>

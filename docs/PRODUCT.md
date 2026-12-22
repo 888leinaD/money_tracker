@@ -1,4 +1,4 @@
-# Money Tracker: product plan
+# Bloceq: product plan
 
 What the app should be and do. Update this file whenever an idea is added or changed.
 
@@ -58,7 +58,7 @@ One shop visit is one transaction, but the things in it can belong to different 
 
 **Receipt photos** (✅, computer vision later)
 
-- A round camera button sits above the bottom bar, on the right. It takes a photo, saves it on the phone in an album named **money_tracker**, and opens a new transaction with the photo attached.
+- A round camera button sits above the bottom bar, on the right. It takes a photo, saves it on the phone in an album named **Bloceq**, and opens a new transaction with the photo attached.
 - The database keeps the photo's gallery id and its address. Removing the photo from a transaction keeps it in the gallery.
 - A transaction's form shows its photo; tapping it opens it full screen. Older transactions can get one with Take a photo.
 - If the gallery can't be used (no permission, or Expo Go on Android), the photo is kept in the app's own storage instead.
@@ -246,8 +246,9 @@ Lumen Cinema                        -€18.00
 11. ✅ **Version 0.9:** favourites, goals, currency, month comparison, pie chart on Analysis, CSV import and export, receipt photos, and an Android app file (APK) to install.
 12. **Receipt scanning** on the phone, using the photos. It needs our own build, because Expo Go does not include text recognition.
 13. ✅ **Version 0.10:** work hours, sliding tabs, version number in Settings, filled camera button.
-14. **Version 1.0** on Daniel's website, once it works well.
-15. **Backup on a server**, last.
+14. ✅ **Languages:** English, Slovak, Czech, German and Polish, chosen in Settings (or the phone's language). Default categories are named in the language of a new install. "Made by Dafob" under the version.
+15. **Version 1.0** on Daniel's website, once it works well.
+16. **Backup on a server**, last.
 
 ## 12. Open questions
 

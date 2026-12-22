@@ -11,6 +11,7 @@ import { budgetsOnlyTracking, deleteTag, ensureTag, findTag, getTags, renameTag 
 import type { Tag } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
 import { confirmDestructive } from '@/lib/confirm';
+import { t } from '@/lib/i18n';
 import { normalizeTag } from '@/lib/text';
 
 export default function TagsScreen() {
@@ -24,10 +25,10 @@ export default function TagsScreen() {
   };
 
   return (
-    <Page title="Tags">
+    <Page title={t('Tags')}>
       <Field
-        accessibilityLabel="New tag"
-        placeholder="Type a new tag and press enter"
+        accessibilityLabel={t('New tag')}
+        placeholder={t('Type a new tag and press enter')}
         autoCapitalize="none"
         value={input}
         onChangeText={setInput}
@@ -40,7 +41,7 @@ export default function TagsScreen() {
             <Pressable
               key={tag.id}
               accessibilityRole="button"
-              accessibilityLabel={`Edit ${tag.name}`}
+              accessibilityLabel={t('Edit {name}', { name: tag.name })}
               onPress={() => setEditing(tag)}
               className="min-h-12 flex-row items-center gap-3 active:opacity-60">
               <AppText weight="medium" className="flex-1 text-base">
@@ -54,7 +55,9 @@ export default function TagsScreen() {
         </Card>
       ) : (
         <AppText tone="muted" className="px-2 text-base">
-          Tags say who you were with, which trip it was, or anything else. You can use several on one transaction.
+          {t(
+            'Tags say who you were with, which trip it was, or anything else. You can use several on one transaction.'
+          )}
         </AppText>
       )}
       {editing && <TagSheet tag={editing} onClose={() => setEditing(null)} />}
@@ -74,9 +77,9 @@ function TagSheet({ tag, onClose }: { tag: Tag; onClose: () => void }) {
     };
     if (!existing) return apply();
     confirmDestructive({
-      title: `Merge into #${next}?`,
-      message: `#${tag.name} disappears, and everything that had it gets #${next} instead.`,
-      action: 'Merge',
+      title: t('Merge into #{name}?', { name: next }),
+      message: t('#{old} disappears, and everything that had it gets #{name} instead.', { old: tag.name, name: next }),
+      action: t('Merge'),
       onConfirm: apply,
     });
   };
@@ -84,11 +87,13 @@ function TagSheet({ tag, onClose }: { tag: Tag; onClose: () => void }) {
   const remove = () => {
     const lost = budgetsOnlyTracking({ tagId: tag.id }).map((budget) => budget.name);
     confirmDestructive({
-      title: `Delete #${tag.name}?`,
+      title: t('Delete #{name}?', { name: tag.name }),
       message:
-        'Your transactions stay, without this tag.' +
-        (lost.length > 0 ? ` These budgets track only this tag and are deleted too: ${lost.join(', ')}.` : ''),
-      action: 'Delete',
+        t('Your transactions stay, without this tag.') +
+        (lost.length > 0
+          ? ' ' + t('These budgets track only this tag and are deleted too: {names}.', { names: lost.join(', ') })
+          : ''),
+      action: t('Delete'),
       onConfirm: () => {
         deleteTag(tag.id);
         onClose();
@@ -99,13 +104,13 @@ function TagSheet({ tag, onClose }: { tag: Tag; onClose: () => void }) {
   return (
     <Sheet visible onClose={onClose} title={`#${tag.name}`}>
       <View className="gap-3 px-5">
-        <Field accessibilityLabel="Tag name" autoCapitalize="none" value={name} onChangeText={setName} />
+        <Field accessibilityLabel={t('Tag name')} autoCapitalize="none" value={name} onChangeText={setName} />
         <Button
-          label={existing ? `Merge into #${next}` : 'Rename'}
+          label={existing ? t('Merge into #{name}', { name: next }) : t('Rename')}
           disabled={!next || next === tag.name}
           onPress={rename}
         />
-        <Button variant="danger" label="Delete tag" onPress={remove} />
+        <Button variant="danger" label={t('Delete tag')} onPress={remove} />
       </View>
     </Sheet>
   );

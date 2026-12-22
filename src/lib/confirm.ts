@@ -1,5 +1,7 @@
 import { Alert, Platform } from 'react-native';
 
+import { t } from './i18n';
+
 type Options = { title: string; message: string; action: string; onConfirm: () => void };
 
 /** Asks before doing something that cannot be undone. */
@@ -9,7 +11,7 @@ export function confirmDestructive({ title, message, action, onConfirm }: Option
     return;
   }
   Alert.alert(title, message, [
-    { text: 'Cancel', style: 'cancel' },
+    { text: t('Cancel'), style: 'cancel' },
     { text: action, style: 'destructive', onPress: onConfirm },
   ]);
 }

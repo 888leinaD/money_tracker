@@ -16,6 +16,7 @@ import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { useSideMenu } from '@/lib/side-menu-store';
 import { useTheme } from '@/theme/theme';
@@ -23,43 +24,43 @@ import { useTheme } from '@/theme/theme';
 import { AppText } from './app-text';
 import { IconButton } from './icon-button';
 
-const items: { label: string; detail: string; Icon: LucideIcon; href: Href }[] = [
+const items = (): { label: string; detail: string; Icon: LucideIcon; href: Href }[] => [
   {
-    label: 'Transactions',
-    detail: 'Search and filter everything',
+    label: t('Transactions'),
+    detail: t('Search and filter everything'),
     Icon: List,
     href: '/transactions',
   },
   {
-    label: 'Lending',
-    detail: 'Who owes whom',
+    label: t('Lending'),
+    detail: t('Who owes whom'),
     Icon: HandCoins,
     href: '/lending',
   },
-  { label: 'Goals', detail: 'Save up for something', Icon: Goal, href: '/goals' },
-  { label: 'Work hours', detail: 'Clock in and out, overtime', Icon: Briefcase, href: '/work' },
-  { label: 'Recurring', detail: 'Rent, salary, subscriptions', Icon: Repeat, href: '/recurring' },
+  { label: t('Goals'), detail: t('Save up for something'), Icon: Goal, href: '/goals' },
+  { label: t('Work hours'), detail: t('Clock in and out, overtime'), Icon: Briefcase, href: '/work' },
+  { label: t('Recurring'), detail: t('Rent, salary, subscriptions'), Icon: Repeat, href: '/recurring' },
   {
-    label: 'Categories',
-    detail: 'Names, icons and colours',
+    label: t('Categories'),
+    detail: t('Names, icons and colours'),
     Icon: Shapes,
     href: '/categories',
   },
   {
-    label: 'Tags',
-    detail: 'Rename, merge and delete',
+    label: t('Tags'),
+    detail: t('Rename, merge and delete'),
     Icon: Tag,
     href: '/tags',
   },
   {
-    label: 'Import and export',
-    detail: 'CSV files for Excel and Sheets',
+    label: t('Import and export'),
+    detail: t('CSV files for Excel and Sheets'),
     Icon: ArrowDownUp,
     href: '/data',
   },
   {
-    label: 'Settings',
-    detail: 'Currency and appearance',
+    label: t('Settings'),
+    detail: t('Currency, language and appearance'),
     Icon: Settings,
     href: '/profile',
   },
@@ -67,7 +68,7 @@ const items: { label: string; detail: string; Icon: LucideIcon; href: Href }[] =
 
 export function MenuButton() {
   const setOpen = useSideMenu((s) => s.setOpen);
-  return <IconButton label="Menu" Icon={Menu} onPress={() => setOpen(true)} />;
+  return <IconButton label={t('Menu')} Icon={Menu} onPress={() => setOpen(true)} />;
 }
 
 /** Drawn once, near the root. Opened by the menu button or by swiping right on Home. */
@@ -133,7 +134,7 @@ function SideMenu({ onClosed }: { onClosed: () => void }) {
               },
               backdrop,
             ]}>
-            <Pressable accessibilityLabel="Close menu" onPress={() => close()} style={{ flex: 1 }} />
+            <Pressable accessibilityLabel={t('Close menu')} onPress={() => close()} style={{ flex: 1 }} />
           </Animated.View>
           <GestureDetector gesture={swipe}>
             <Animated.View
@@ -153,9 +154,9 @@ function SideMenu({ onClosed }: { onClosed: () => void }) {
                   paddingBottom: insets.bottom + 24,
                 }}>
                 <AppText weight="strong" accessibilityRole="header" className="px-6 pb-4 text-2xl">
-                  Money Tracker
+                  Bloceq
                 </AppText>
-                {items
+                {items()
                   .filter((item) => item.href !== '/work' || workEnabled)
                   .map(({ label, detail, Icon, href }) => (
                     <Pressable

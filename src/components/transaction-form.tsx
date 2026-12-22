@@ -12,6 +12,7 @@ import type { ItemInput, TransactionInput, TransactionItem } from '@/db/queries'
 import type { Interval, Kind } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
 import { addDays, isToday, shortDate } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import type { Photo } from '@/lib/receipt-photo';
 import { occurrence } from '@/lib/repeat';
 import { amountInput, parseAmount, useMoney } from '@/lib/money';
@@ -110,7 +111,7 @@ export function TransactionForm({
       categoryId,
       tags: selectedTags,
     });
-    Alert.alert('Saved as a favourite', 'Find it under Favourites next time you add a transaction.');
+    Alert.alert(t('Saved as a favourite'), t('Find it under Favourites next time you add a transaction.'));
   };
 
   const inItems = items.reduce((sum, item) => sum + item.amountCents, 0);
@@ -142,18 +143,18 @@ export function TransactionForm({
       saveLabel={saveLabel}
       missing={
         cents === null
-          ? 'Enter an amount'
+          ? t('Enter an amount')
           : categoryId === null
-            ? 'Pick a category'
+            ? t('Pick a category')
             : inItems > cents
-              ? 'Items are more than the amount'
+              ? t('Items are more than the amount')
               : null
       }
       onSave={save}>
       <Segmented
         options={[
-          { value: 'expense', label: 'Expense' },
-          { value: 'income', label: 'Income' },
+          { value: 'expense', label: t('Expense') },
+          { value: 'income', label: t('Income') },
         ]}
         value={kind}
         onChange={changeKind}
@@ -166,30 +167,30 @@ export function TransactionForm({
             className="h-11 flex-row items-center gap-2 rounded-full bg-raised px-4 active:opacity-70">
             <Star color={colors.accent} size={18} />
             <AppText weight="medium" className="text-base">
-              Favourites
+              {t('Favourites')}
             </AppText>
           </Pressable>
-          {categoryId !== null && <TextLink label="Save as favourite" onPress={saveFavorite} />}
+          {categoryId !== null && <TextLink label={t('Save as favourite')} onPress={saveFavorite} />}
         </View>
       )}
       {/* The keyboard opens only when the amount is tapped. */}
       <AmountInput value={amount} onChangeText={setAmount} />
       <CategoryPicker
-        title="Category"
+        title={t('Category')}
         kind={kind}
         selectedIds={categoryId === null ? [] : [categoryId]}
         onToggle={setCategoryId}
       />
-      <Section title="Place">
+      <Section title={t('Place')}>
         <Field
-          accessibilityLabel="Place"
-          placeholder={kind === 'expense' ? 'Where did you spend it?' : 'Where did it come from?'}
+          accessibilityLabel={t('Place')}
+          placeholder={kind === 'expense' ? t('Where did you spend it?') : t('Where did it come from?')}
           value={place}
           onChangeText={setPlace}
         />
       </Section>
       <TagPicker
-        title="Tags"
+        title={t('Tags')}
         isSelected={(tag) => selectedTags.includes(tag.name)}
         onToggle={(tag) => toggleTag(tag.name)}
         unsaved={selectedTags}
@@ -197,7 +198,7 @@ export function TransactionForm({
       />
       <ItemsEditor kind={kind} totalCents={cents} mainCategoryName={categoryName} items={items} onChange={setItems} />
       <ReceiptPhoto photo={photo} onChange={setPhoto} />
-      <Section title="Date">
+      <Section title={t('Date')}>
         <Stepper
           unit="day"
           onPrevious={() => setPickedDate(addDays(date, -1))}
@@ -212,24 +213,24 @@ export function TransactionForm({
           onPress={() => setAdvancedOpen(!advancedOpen)}
           className="h-11 flex-row items-center justify-between active:opacity-70">
           <AppText weight="semi" className="text-base">
-            Advanced options
+            {t('Advanced options')}
           </AppText>
           <AdvancedIcon color={colors.muted} size={20} />
         </Pressable>
         {advancedOpen && (
           <>
-            <FormRow label="Time">
+            <FormRow label={t('Time')}>
               <DateTimeButton mode="time" value={date} onChange={setPickedDate} />
             </FormRow>
-            <Field accessibilityLabel="Note" placeholder="Add a note" value={note} onChangeText={setNote} />
+            <Field accessibilityLabel={t('Note')} placeholder={t('Add a note')} value={note} onChangeText={setNote} />
             {!initial && (
-              <Section title="Repeat">
+              <Section title={t('Repeat')}>
                 <Segmented
                   options={[
-                    { value: 'never', label: 'Never' },
-                    { value: 'week', label: 'Weekly' },
-                    { value: 'month', label: 'Monthly' },
-                    { value: 'year', label: 'Yearly' },
+                    { value: 'never', label: t('Never') },
+                    { value: 'week', label: t('Weekly') },
+                    { value: 'month', label: t('Monthly') },
+                    { value: 'year', label: t('Yearly') },
                   ]}
                   value={repeat ?? 'never'}
                   onChange={(next) => setRepeat(next === 'never' ? null : next)}
@@ -255,10 +256,10 @@ export function TransactionForm({
             {shortDate(occurrence(initial.recurring.startsAt, initial.recurring.interval, initial.recurring.count))} for{' '}
             {money(Math.abs(initial.recurring.amountCents))}.
           </AppText>
-          <TextLink label="Manage repeats" onPress={() => router.push('/recurring')} />
+          <TextLink label={t('Manage repeats')} onPress={() => router.push('/recurring')} />
         </View>
       )}
-      {onDelete && <Button variant="danger" label="Delete transaction" onPress={onDelete} />}
+      {onDelete && <Button variant="danger" label={t('Delete transaction')} onPress={onDelete} />}
     </FormScreen>
   );
 }

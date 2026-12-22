@@ -5,6 +5,7 @@ import type { WorkEntry } from '@/db/schema';
 import { deleteWorkEntry, saveWorkEntry } from '@/db/work';
 import { confirmDestructive } from '@/lib/confirm';
 import { addDays, startOfDay } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { hoursText, isWorkday, usualShift, workedMinutes } from '@/lib/work';
 import { syncWorkReminders } from '@/lib/work-reminders';
@@ -65,24 +66,24 @@ export function WorkEntrySheet({ entry, day, onClose }: Props) {
     <Sheet
       visible
       onClose={onClose}
-      title={entry ? 'Edit hours' : 'Add hours'}
+      title={entry ? t('Edit hours') : t('Add hours')}
       footer={
         <Button
-          label={future ? 'Starts in the future' : `Save ${hoursText(minutes)}`}
+          label={future ? t('Starts in the future') : t('Save {hours}', { hours: hoursText(minutes) })}
           disabled={future}
           onPress={save}
         />
       }>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-3 px-5 pb-2">
-        <FormRow label="Day">
+        <FormRow label={t('Day')}>
           <DateTimeButton mode="date" value={date} onChange={setDate} />
         </FormRow>
-        <FormRow label="Started">
+        <FormRow label={t('Started')}>
           <DateTimeButton mode="time" value={start} onChange={setStart} />
         </FormRow>
-        <FormRow label="Still at work">
+        <FormRow label={t('Still at work')}>
           <Switch
-            accessibilityLabel="Still at work"
+            accessibilityLabel={t('Still at work')}
             value={running}
             onValueChange={setRunning}
             trackColor={{ true: colors.accent, false: colors.raised }}
@@ -90,37 +91,37 @@ export function WorkEntrySheet({ entry, day, onClose }: Props) {
           />
         </FormRow>
         {!running && (
-          <FormRow label="Finished">
+          <FormRow label={t('Finished')}>
             <DateTimeButton mode="time" value={end} onChange={setEnd} />
           </FormRow>
         )}
         {endedAt && endedAt.getDate() !== startedAt.getDate() && (
           <AppText tone="muted" className="text-sm">
-            Finishes the next day.
+            {t('Finishes the next day.')}
           </AppText>
         )}
-        <Section title="Unpaid break">
+        <Section title={t('Unpaid break')}>
           <View className="flex-row flex-wrap gap-2">
             {BREAKS.map((value) => (
               <Chip
                 key={value}
-                label={value === 0 ? 'None' : `${value} min`}
+                label={value === 0 ? t('None') : t('{count} min', { count: value })}
                 selected={breakMinutes === value}
                 onPress={() => setBreakMinutes(value)}
               />
             ))}
           </View>
         </Section>
-        <Field accessibilityLabel="Note" placeholder="Add a note" value={note} onChangeText={setNote} />
+        <Field accessibilityLabel={t('Note')} placeholder={t('Add a note')} value={note} onChangeText={setNote} />
         {entry && (
           <Button
             variant="danger"
-            label="Delete these hours"
+            label={t('Delete these hours')}
             onPress={() =>
               confirmDestructive({
-                title: 'Delete these hours?',
-                message: 'This cannot be undone.',
-                action: 'Delete',
+                title: t('Delete these hours?'),
+                message: t('This cannot be undone.'),
+                action: t('Delete'),
                 onConfirm: () => {
                   deleteWorkEntry(entry.id);
                   syncWorkReminders().catch(() => {});

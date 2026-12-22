@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { cn } from '@/lib/cn';
+import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme/theme';
 
 type Props = {
@@ -19,9 +20,9 @@ type Props = {
 export function Stepper({ unit, onPrevious, onNext, children }: Props) {
   return (
     <View className="flex-row items-center justify-between rounded-2xl border border-line bg-surface p-1.5">
-      <Arrow label={`Previous ${unit}`} Icon={ChevronLeft} onPress={onPrevious} />
+      <Arrow label={t(`Previous ${unit}`)} Icon={ChevronLeft} onPress={onPrevious} />
       {children}
-      <Arrow label={`Next ${unit}`} Icon={ChevronRight} onPress={onNext} />
+      <Arrow label={t(`Next ${unit}`)} Icon={ChevronRight} onPress={onNext} />
     </View>
   );
 }

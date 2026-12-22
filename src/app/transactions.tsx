@@ -17,6 +17,7 @@ import { getTransactions, type TransactionItem } from '@/db/queries';
 import { useDbQuery } from '@/db/use-db-query';
 import { addDays, dayLabel } from '@/lib/dates';
 import { decodeFilter, encodeFilter, type Filter } from '@/lib/filter';
+import { t } from '@/lib/i18n';
 import { useMoney } from '@/lib/money';
 import { customRange } from '@/lib/period';
 import { fold } from '@/lib/text';
@@ -54,8 +55,8 @@ export default function TransactionsScreen() {
   return (
     <View className="flex-1 bg-bg">
       <PageHeader
-        title="Transactions"
-        actions={<IconButton label="Add transaction" Icon={Plus} onPress={() => router.push('/add')} />}
+        title={t('Transactions')}
+        actions={<IconButton label={t('Add transaction')} Icon={Plus} onPress={() => router.push('/add')} />}
       />
       <SectionList
         sections={sections}
@@ -81,8 +82,8 @@ export default function TransactionsScreen() {
         ListHeaderComponent={
           <View className="gap-3">
             <Field
-              accessibilityLabel="Search transactions"
-              placeholder="Search place, note, category or tag"
+              accessibilityLabel={t('Search transactions')}
+              placeholder={t('Search place, note, category or tag')}
               autoCorrect={false}
               value={query}
               onChangeText={setQuery}
@@ -90,9 +91,9 @@ export default function TransactionsScreen() {
             <FilterBar value={filter} kind={filter.kind} onChange={(labels) => setFilter({ ...filter, ...labels })} />
             <Segmented
               options={[
-                { value: 'all', label: 'All' },
-                { value: 'expense', label: 'Expenses' },
-                { value: 'income', label: 'Income' },
+                { value: 'all', label: t('All') },
+                { value: 'expense', label: t('Expenses') },
+                { value: 'income', label: t('Income') },
               ]}
               value={filter.kind ?? 'all'}
               onChange={(kind) =>
@@ -106,10 +107,10 @@ export default function TransactionsScreen() {
             />
             <View className="flex-row items-center justify-between">
               <AppText tone="muted" className="text-sm">
-                {filter.from ? 'Only these dates' : 'All dates'}
+                {filter.from ? t('Only these dates') : t('All dates')}
               </AppText>
               <TextLink
-                label={filter.from ? 'Show all dates' : 'Choose dates'}
+                label={filter.from ? t('Show all dates') : t('Choose dates')}
                 onPress={() =>
                   setFilter({
                     ...filter,
@@ -128,14 +129,14 @@ export default function TransactionsScreen() {
               />
             )}
             <AppText tone="muted" className="text-sm">
-              {found.length} {found.length === 1 ? 'transaction' : 'transactions'} · {money(total, { sign: true })}
+              {t('{count} transactions', { count: found.length })} · {money(total, { sign: true })}
             </AppText>
           </View>
         }
         ListEmptyComponent={
           items && (
             <AppText tone="muted" className="py-6 text-base">
-              No transactions match.
+              {t('No transactions match.')}
             </AppText>
           )
         }

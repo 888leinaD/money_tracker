@@ -9,6 +9,7 @@ import { getTags } from '@/db/labels';
 import { getTransactions } from '@/db/queries';
 import { useDbQuery } from '@/db/use-db-query';
 import { decodeFilter } from '@/lib/filter';
+import { t } from '@/lib/i18n';
 import { sumAbsolute } from '@/lib/stats';
 
 /** Everything in one breakdown from Analysis, with a pie chart for categories. */
@@ -31,10 +32,10 @@ export default function BreakdownScreen() {
   const rows = data ? breakdownRows(by, data.items, filter, data.tags) : [];
 
   return (
-    <Page title={breakdownTitles[by]}>
+    <Page title={breakdownTitles()[by]}>
       {params.period && (
         <AppText tone="muted" className="text-sm">
-          {filter.kind === 'income' ? 'Income' : 'Spending'} · {params.period}
+          {filter.kind === 'income' ? t('Income') : t('Spending')} · {params.period}
         </AppText>
       )}
       {by === 'category' && data && (
@@ -48,18 +49,19 @@ export default function BreakdownScreen() {
             <RankBars rows={rows} total={total} />
           ) : (
             <AppText tone="muted" className="text-base">
-              Nothing here.
+              {t('Nothing here.')}
             </AppText>
           )}
           {by === 'tag' && (
             <AppText tone="muted" className="pt-2 text-xs">
-              A transaction with several tags counts for each of them, so these can add up to more than 100%. That is
-              also why tags get no pie chart.
+              {t(
+                'A transaction with several tags counts for each of them, so these can add up to more than 100%. That is also why tags get no pie chart.'
+              )}
             </AppText>
           )}
           {by === 'place' && (
             <AppText tone="muted" className="pt-2 text-xs">
-              Percentages are of everything, including transactions without a place.
+              {t('Percentages are of everything, including transactions without a place.')}
             </AppText>
           )}
         </Card>

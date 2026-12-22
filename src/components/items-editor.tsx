@@ -6,6 +6,7 @@ import { getCategories } from '@/db/labels';
 import type { ItemInput } from '@/db/queries';
 import type { Kind } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
+import { t } from '@/lib/i18n';
 import { amountInput, parseAmount, useMoney } from '@/lib/money';
 import { useTheme } from '@/theme/theme';
 
@@ -42,10 +43,10 @@ export function ItemsEditor({ kind, totalCents, mainCategoryName, items, onChang
   const rest = (totalCents ?? 0) - inItems;
 
   return (
-    <Section title="Items" action={{ label: 'Add item', onPress: () => setEditing('new') }}>
+    <Section title={t('Items')} action={{ label: t('Add item'), onPress: () => setEditing('new') }}>
       {items.length === 0 ? (
         <AppText tone="muted" className="text-sm">
-          Bought several things at once? Add them as items to put each one in its own category.
+          {t('Bought several things at once? Add them as items to put each one in its own category.')}
         </AppText>
       ) : (
         <View className="rounded-2xl border border-line bg-surface px-4">
@@ -55,7 +56,7 @@ export function ItemsEditor({ kind, totalCents, mainCategoryName, items, onChang
               <Pressable
                 key={index}
                 accessibilityRole="button"
-                accessibilityLabel={`Edit item ${item.name}`}
+                accessibilityLabel={t('Edit item {name}', { name: item.name })}
                 onPress={() => setEditing(index)}
                 className="flex-row items-center gap-3 border-b border-line py-3 active:opacity-60">
                 {category && <CategoryIcon icon={category.icon} color={category.color} />}
@@ -79,7 +80,7 @@ export function ItemsEditor({ kind, totalCents, mainCategoryName, items, onChang
             className="flex-row items-center gap-3 py-3 active:opacity-60">
             <Plus color={colors.accent} size={20} />
             <AppText weight="medium" tone="accent" className="flex-1 text-base">
-              Add item
+              {t('Add item')}
             </AppText>
           </Pressable>
         </View>
@@ -87,16 +88,18 @@ export function ItemsEditor({ kind, totalCents, mainCategoryName, items, onChang
       {items.length > 0 && totalCents !== null && (
         <AppText tone={rest < 0 ? 'negative' : 'muted'} className="text-sm">
           {rest < 0
-            ? `The items add up to ${money(-rest)} more than the amount.`
+            ? t('The items add up to {amount} more than the amount.', { amount: money(-rest) })
             : rest === 0
-              ? 'The items cover the whole amount.'
-              : `${money(rest)} is not in an item and stays in ${mainCategoryName ?? 'the category above'}.`}
+              ? t('The items cover the whole amount.')
+              : mainCategoryName
+                ? t('{amount} is not in an item and stays in {name}.', { amount: money(rest), name: mainCategoryName })
+                : t('{amount} is not in an item and stays in the category above.', { amount: money(rest) })}
         </AppText>
       )}
       <Sheet
         visible={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing === 'new' ? 'New item' : 'Edit item'}>
+        title={editing === 'new' ? t('New item') : t('Edit item')}>
         {editing !== null && (
           <ItemForm
             kind={kind}
@@ -133,11 +136,11 @@ function ItemForm({ kind, initial, onSave, onDelete }: FormProps) {
   const [categoryId, setCategoryId] = useState<number | null>(initial?.categoryId ?? null);
   const cents = parseAmount(amount);
   const missing = !name.trim()
-    ? 'Enter a name'
+    ? t('Enter a name')
     : cents === null
-      ? 'Enter an amount'
+      ? t('Enter an amount')
       : categoryId === null
-        ? 'Pick a category'
+        ? t('Pick a category')
         : null;
 
   return (
@@ -145,15 +148,15 @@ function ItemForm({ kind, initial, onSave, onDelete }: FormProps) {
       <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 1 }}>
         <View className="gap-5 px-5 pb-2">
           <Field
-            accessibilityLabel="Item name"
-            placeholder="e.g. Beer"
+            accessibilityLabel={t('Item name')}
+            placeholder={t('e.g. Beer')}
             autoFocus={!initial}
             value={name}
             onChangeText={setName}
           />
           <AmountInput value={amount} onChangeText={setAmount} />
           <CategoryPicker
-            title="Category"
+            title={t('Category')}
             kind={kind}
             selectedIds={categoryId === null ? [] : [categoryId]}
             onToggle={setCategoryId}
@@ -162,13 +165,13 @@ function ItemForm({ kind, initial, onSave, onDelete }: FormProps) {
       </ScrollView>
       <View className="gap-3 px-5 pt-3">
         <Button
-          label={missing ?? (initial ? 'Save item' : 'Add item')}
+          label={missing ?? (initial ? t('Save item') : t('Add item'))}
           disabled={Boolean(missing)}
           onPress={() => {
             if (cents !== null && categoryId !== null) onSave({ name: name.trim(), amountCents: cents, categoryId });
           }}
         />
-        {onDelete && <Button variant="danger" label="Remove item" onPress={onDelete} />}
+        {onDelete && <Button variant="danger" label={t('Remove item')} onPress={onDelete} />}
       </View>
     </>
   );

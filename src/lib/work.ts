@@ -1,4 +1,5 @@
 import { addDays, startOfDay } from './dates';
+import { t } from './i18n';
 
 /** The parts of the work settings the sums need. */
 export type Schedule = { days: number[]; start: number; end: number; breakMinutes: number };
@@ -6,12 +7,14 @@ export type Schedule = { days: number[]; start: number; end: number; breakMinute
 export type Shift = { startedAt: Date; endedAt: Date | null; breakMinutes: number };
 export type DayOffKind = 'vacation' | 'sick' | 'holiday' | 'other';
 
-export const dayOffLabels: Record<DayOffKind, string> = {
-  vacation: 'Vacation',
-  sick: 'Sick day',
-  holiday: 'Public holiday',
-  other: 'Day off',
-};
+export const dayOffKinds: DayOffKind[] = ['vacation', 'sick', 'holiday', 'other'];
+
+export function dayOffLabel(kind: DayOffKind) {
+  if (kind === 'vacation') return t('Vacation');
+  if (kind === 'sick') return t('Sick day');
+  if (kind === 'holiday') return t('Public holiday');
+  return t('Day off');
+}
 
 /** Breaks are only taken off shifts at least this long, like most labour laws require. */
 export const BREAK_AFTER_MINUTES = 6 * 60;
@@ -55,8 +58,8 @@ export function hoursText(minutes: number) {
   const total = Math.abs(Math.round(minutes));
   const hours = Math.floor(total / 60);
   const rest = total % 60;
-  if (hours === 0) return `${sign}${rest}m`;
-  return rest === 0 ? `${sign}${hours}h` : `${sign}${hours}h ${rest}m`;
+  if (hours === 0) return sign + t('{m}m', { m: rest });
+  return sign + (rest === 0 ? t('{h}h', { h: hours }) : t('{h}h {m}m', { h: hours, m: rest }));
 }
 
 /** "8:05" from minutes after midnight. */

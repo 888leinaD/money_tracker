@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { Budget, BudgetInput } from '@/db/budgets';
 import { addDays } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { amountInput, parseAmount } from '@/lib/money';
 import type { Period } from '@/lib/period';
 
@@ -14,11 +15,11 @@ import { AmountInput, FormScreen } from './form-screen';
 import { Section } from './section';
 import { Segmented } from './segmented';
 
-const periods: { value: Period; label: string }[] = [
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' },
-  { value: 'year', label: 'Year' },
-  { value: 'custom', label: 'Custom' },
+const periods = (): { value: Period; label: string }[] => [
+  { value: 'week', label: t('Week') },
+  { value: 'month', label: t('Month') },
+  { value: 'year', label: t('Year') },
+  { value: 'custom', label: t('Custom') },
 ];
 
 type Props = {
@@ -45,10 +46,10 @@ export function BudgetForm({ isDefault, initial, onSave, onDelete }: Props) {
 
   const cents = parseAmount(limit);
   const findMissing = () => {
-    if (cents === null) return 'Enter a limit';
+    if (cents === null) return t('Enter a limit');
     if (isDefault) return null;
-    if (!name.trim()) return 'Enter a name';
-    if (labels.categoryIds.length + labels.tagIds.length === 0) return 'Pick a category or a tag';
+    if (!name.trim()) return t('Enter a name');
+    if (labels.categoryIds.length + labels.tagIds.length === 0) return t('Pick a category or a tag');
     return null;
   };
   const missing = findMissing();
@@ -70,35 +71,35 @@ export function BudgetForm({ isDefault, initial, onSave, onDelete }: Props) {
 
   return (
     <FormScreen
-      heading={isDefault ? 'Monthly budget' : initial ? 'Edit budget' : 'New budget'}
-      saveLabel={initial ? 'Save changes' : 'Create budget'}
+      heading={isDefault ? t('Monthly budget') : initial ? t('Edit budget') : t('New budget')}
+      saveLabel={initial ? t('Save changes') : t('Create budget')}
       missing={missing}
       onSave={save}>
-      <Section title="Limit">
-        <AmountInput accessibilityLabel="Limit" autoFocus={!initial} value={limit} onChangeText={setLimit} />
+      <Section title={t('Limit')}>
+        <AmountInput accessibilityLabel={t('Limit')} autoFocus={!initial} value={limit} onChangeText={setLimit} />
       </Section>
       {isDefault ? (
         <AppText tone="muted" className="text-base">
-          This is your default budget. It counts all your spending and starts again every month.
+          {t('This is your default budget. It counts all your spending and starts again every month.')}
         </AppText>
       ) : (
         <>
-          <Section title="Name">
+          <Section title={t('Name')}>
             <Field
-              accessibilityLabel="Budget name"
-              placeholder="For example: Out with friends"
+              accessibilityLabel={t('Budget name')}
+              placeholder={t('For example: Out with friends')}
               value={name}
               onChangeText={setName}
             />
             <Field
-              accessibilityLabel="Description"
-              placeholder="Description (optional)"
+              accessibilityLabel={t('Description')}
+              placeholder={t('Description (optional)')}
               value={description}
               onChangeText={setDescription}
             />
           </Section>
-          <Section title="Period">
-            <Segmented options={periods} value={period} onChange={setPeriod} />
+          <Section title={t('Period')}>
+            <Segmented options={periods()} value={period} onChange={setPeriod} />
             {period === 'custom' && (
               <DateRangeFields
                 first={startsAt}
@@ -114,7 +115,11 @@ export function BudgetForm({ isDefault, initial, onSave, onDelete }: Props) {
         </>
       )}
       {onDelete && (
-        <Button variant="danger" label={isDefault ? 'Remove monthly budget' : 'Delete budget'} onPress={onDelete} />
+        <Button
+          variant="danger"
+          label={isDefault ? t('Remove monthly budget') : t('Delete budget')}
+          onPress={onDelete}
+        />
       )}
     </FormScreen>
   );

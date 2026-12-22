@@ -10,6 +10,7 @@ import { Page } from '@/components/page';
 import { PressableCard } from '@/components/screen';
 import { getGoals, type Goal } from '@/db/goals';
 import { useDbQuery } from '@/db/use-db-query';
+import { t } from '@/lib/i18n';
 import { useMoney } from '@/lib/money';
 
 const newGoal = () => router.push('/goal/edit');
@@ -19,14 +20,15 @@ export default function GoalsScreen() {
   if (!goals) return <View className="flex-1 bg-bg" />;
 
   return (
-    <Page title="Goals" actions={<IconButton label="New goal" Icon={Plus} onPress={newGoal} />}>
+    <Page title={t('Goals')} actions={<IconButton label={t('New goal')} Icon={Plus} onPress={newGoal} />}>
       {goals.length === 0 && (
         <>
           <AppText tone="muted" className="px-2 text-base">
-            Save up for something, like a vacation or a new phone. Add money to a goal as you put it aside and watch it
-            fill up. Goals don&apos;t change your balance.
+            {t(
+              "Save up for something, like a vacation or a new phone. Add money to a goal as you put it aside and watch it fill up. Goals don't change your balance."
+            )}
           </AppText>
-          <Button label="New goal" onPress={newGoal} />
+          <Button label={t('New goal')} onPress={newGoal} />
         </>
       )}
       {goals.map((goal) => (

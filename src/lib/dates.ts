@@ -1,3 +1,5 @@
+import { currentLocale, t } from './i18n';
+
 export const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 /** Moves a date by whole days and keeps its time of day. */
@@ -22,12 +24,12 @@ const yearIfOther = (date: Date) => (date.getFullYear() === new Date().getFullYe
 
 /** "Dec 12", with the year when it is not this one. */
 export const shortDate = (date: Date) =>
-  date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: yearIfOther(date) });
+  date.toLocaleDateString(currentLocale(), { month: 'short', day: 'numeric', year: yearIfOther(date) });
 
 export function dayLabel(date: Date) {
-  if (isToday(date)) return 'Today';
-  if (daysBetween(date, new Date()) === 1) return 'Yesterday';
-  return date.toLocaleDateString('en-US', {
+  if (isToday(date)) return t('Today');
+  if (daysBetween(date, new Date()) === 1) return t('Yesterday');
+  return date.toLocaleDateString(currentLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -35,10 +37,10 @@ export function dayLabel(date: Date) {
   });
 }
 
-export const days = (count: number) => `${count} ${count === 1 ? 'day' : 'days'}`;
+export const days = (count: number) => t('{count} days', { count });
 
 export function greeting(now = new Date()) {
   const hour = now.getHours();
-  if (hour < 5 || hour >= 18) return 'Good evening';
-  return hour < 12 ? 'Good morning' : 'Good afternoon';
+  if (hour < 5 || hour >= 18) return t('Good evening');
+  return hour < 12 ? t('Good morning') : t('Good afternoon');
 }

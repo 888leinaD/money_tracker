@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { getActiveEntry, getDaysOff, getWorkEntries } from '@/db/work';
 
+import { t } from '@/lib/i18n';
 import { addDays, startOfDay } from './dates';
 import { useSettings } from './settings';
 import { isWorkday, usualShift } from './work';
@@ -38,7 +39,7 @@ export async function allowReminders() {
 async function ensureChannel() {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: 'Work reminders',
+    name: t('Work reminders'),
     importance: AndroidImportance.HIGH,
   });
 }
@@ -85,8 +86,8 @@ export async function syncWorkReminders(now = new Date()) {
         schedule(
           `in-${day.getTime()}`,
           remindAt,
-          'Did you start work?',
-          'You usually clock in by now. Tap to clock in.'
+          t('Did you start work?'),
+          t('You usually clock in by now. Tap to clock in.')
         )
       );
     }
@@ -95,7 +96,7 @@ export async function syncWorkReminders(now = new Date()) {
     // The usual end of the day the shift started on.
     const remindAt = at(usualShift(active.startedAt, work).endedAt, GRACE_MINUTES.out);
     if (remindAt > now) {
-      jobs.push(schedule('out', remindAt, 'Still at work?', 'You usually finish by now. Tap to clock out.'));
+      jobs.push(schedule('out', remindAt, t('Still at work?'), t('You usually finish by now. Tap to clock out.')));
     }
   }
   await Promise.all(jobs);

@@ -9,15 +9,16 @@ import { Card, Screen } from '@/components/screen';
 import { deleteAllTransactions } from '@/db/queries';
 import { addSampleData } from '@/db/seed';
 import { confirmDestructive } from '@/lib/confirm';
-import { useSettings, type ThemePreference } from '@/lib/settings';
+import { languageNames, t, type Language } from '@/lib/i18n';
+import { useSettings, type LanguageSetting, type ThemePreference } from '@/lib/settings';
 import { syncWorkReminders } from '@/lib/work-reminders';
 import { useTheme } from '@/theme/theme';
 import { TextLink } from '@/components/section';
 
-const themes: { value: ThemePreference; label: string }[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+const themes = (): { value: ThemePreference; label: string }[] => [
+  { value: 'system', label: t('System') },
+  { value: 'light', label: t('Light') },
+  { value: 'dark', label: t('Dark') },
 ];
 
 /** Shown as chips. Changing it only changes the symbol: amounts are not converted. */
@@ -25,10 +26,11 @@ const currencies = ['EUR', 'USD', 'GBP', 'CHF', 'CZK', 'PLN', 'HUF', 'RON', 'SEK
 
 const confirmDelete = () =>
   confirmDestructive({
-    title: 'Delete all transactions?',
-    message:
-      'Every transaction on this device will be gone. Categories, tags, budgets and loans stay. This cannot be undone.',
-    action: 'Delete all',
+    title: t('Delete all transactions?'),
+    message: t(
+      'Every transaction on this device will be gone. Categories, tags, budgets and loans stay. This cannot be undone.'
+    ),
+    action: t('Delete all'),
     onConfirm: deleteAllTransactions,
   });
 
@@ -37,9 +39,19 @@ export default function ProfileScreen() {
   const setTheme = useSettings((s) => s.setTheme);
   const currency = useSettings((s) => s.currency);
   const setCurrency = useSettings((s) => s.setCurrency);
+  const language = useSettings((s) => s.language);
+  const setLanguage = useSettings((s) => s.setLanguage);
   const workEnabled = useSettings((s) => s.work.enabled);
   const setWork = useSettings((s) => s.setWork);
   const { colors } = useTheme();
+
+  const chooseLanguage = (next: LanguageSetting) => {
+    if (next === language) return;
+    setLanguage(next);
+    syncWorkReminders().catch(() => {});
+    // The whole app is redrawn in the new language, which starts it over on Home. Come back here.
+    setTimeout(() => router.navigate('/profile'), 0);
+  };
 
   const toggleWork = (on: boolean) => {
     setWork({ enabled: on });
@@ -48,13 +60,13 @@ export default function ProfileScreen() {
     if (on) router.push('/work/settings');
   };
   return (
-    <Screen title="Profile">
+    <Screen title={t('Profile')}>
       <Card>
         <AppText weight="semi" className="text-lg">
-          Currency
+          {t('Currency')}
         </AppText>
         <AppText tone="muted" className="pb-3 pt-1 text-sm">
-          Changes how amounts are shown. Amounts you already entered are not converted.
+          {t('Changes how amounts are shown. Amounts you already entered are not converted.')}
         </AppText>
         <View className="flex-row flex-wrap gap-2">
           {currencies.map((code) => (
@@ -64,10 +76,26 @@ export default function ProfileScreen() {
       </Card>
       <Card>
         <AppText weight="semi" className="pb-3 text-lg">
-          Appearance
+          {t('Language')}
         </AppText>
         <View className="flex-row flex-wrap gap-2">
-          {themes.map(({ value, label }) => (
+          <Chip label={t('System')} selected={language === 'system'} onPress={() => chooseLanguage('system')} />
+          {(Object.keys(languageNames) as Language[]).map((code) => (
+            <Chip
+              key={code}
+              label={languageNames[code]}
+              selected={language === code}
+              onPress={() => chooseLanguage(code)}
+            />
+          ))}
+        </View>
+      </Card>
+      <Card>
+        <AppText weight="semi" className="pb-3 text-lg">
+          {t('Appearance')}
+        </AppText>
+        <View className="flex-row flex-wrap gap-2">
+          {themes().map(({ value, label }) => (
             <Chip key={value} label={label} selected={theme === value} onPress={() => setTheme(value)} />
           ))}
         </View>
@@ -75,10 +103,10 @@ export default function ProfileScreen() {
       <Card>
         <View className="flex-row items-center justify-between gap-3">
           <AppText weight="semi" className="flex-1 text-lg">
-            Work hours
+            {t('Work hours')}
           </AppText>
           <Switch
-            accessibilityLabel="Work hours"
+            accessibilityLabel={t('Work hours')}
             value={workEnabled}
             onValueChange={toggleWork}
             trackColor={{ true: colors.accent, false: colors.raised }}
@@ -86,34 +114,34 @@ export default function ProfileScreen() {
           />
         </View>
         <AppText tone="muted" className="pt-1 text-sm">
-          Track when you work: clock in and out, overtime, vacation and sick days, with reminders if you forget.
+          {t('Track when you work: clock in and out, overtime, vacation and sick days, with reminders if you forget.')}
         </AppText>
         {workEnabled && (
           <View className="flex-row gap-5 pt-3">
-            <TextLink label="Open work hours" onPress={() => router.push('/work')} />
-            <TextLink label="Work settings" onPress={() => router.push('/work/settings')} />
+            <TextLink label={t('Open work hours')} onPress={() => router.push('/work')} />
+            <TextLink label={t('Work settings')} onPress={() => router.push('/work/settings')} />
           </View>
         )}
       </Card>
       <Card>
         <AppText weight="semi" className="text-lg">
-          Your data
+          {t('Your data')}
         </AppText>
         <AppText tone="muted" className="pt-1 text-base">
-          Everything you enter is stored on this device only.
+          {t('Everything you enter is stored on this device only.')}
         </AppText>
       </Card>
       {__DEV__ && (
         <Card>
           <AppText weight="semi" className="pb-3 text-lg">
-            Developer tools
+            {t('Developer tools')}
           </AppText>
-          <Button variant="secondary" label="Add sample data" onPress={addSampleData} />
-          <Button className="mt-3" variant="secondary" label="Delete all transactions" onPress={confirmDelete} />
+          <Button variant="secondary" label={t('Add sample data')} onPress={addSampleData} />
+          <Button className="mt-3" variant="secondary" label={t('Delete all transactions')} onPress={confirmDelete} />
         </Card>
       )}
       <AppText tone="muted" className="pt-2 text-center text-sm">
-        Money Tracker {Constants.expoConfig?.version ?? ''}
+        Bloceq {Constants.expoConfig?.version ?? ''} · {t('Made by Dafob')}
       </AppText>
     </Screen>
   );

@@ -14,6 +14,7 @@ import { budgetsOnlyTracking, deleteCategory, getCategories } from '@/db/labels'
 import type { Category, Kind } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
 import { confirmDestructive } from '@/lib/confirm';
+import { t } from '@/lib/i18n';
 
 export default function CategoriesScreen() {
   const [kind, setKind] = useState<Kind>('expense');
@@ -24,11 +25,13 @@ export default function CategoriesScreen() {
   const confirmDelete = (category: Category) => {
     const lost = budgetsOnlyTracking({ categoryId: category.id }).map((budget) => budget.name);
     confirmDestructive({
-      title: `Delete ${category.name}?`,
+      title: t('Delete {name}?', { name: category.name }),
       message:
-        'Its transactions move to Other.' +
-        (lost.length > 0 ? ` These budgets track only this category and are deleted too: ${lost.join(', ')}.` : ''),
-      action: 'Delete',
+        t('Its transactions move to Other.') +
+        (lost.length > 0
+          ? ' ' + t('These budgets track only this category and are deleted too: {names}.', { names: lost.join(', ') })
+          : ''),
+      action: t('Delete'),
       onConfirm: () => {
         deleteCategory(category);
         close();
@@ -38,12 +41,12 @@ export default function CategoriesScreen() {
 
   return (
     <Page
-      title="Categories"
-      actions={<IconButton label="New category" Icon={Plus} onPress={() => setEditing('new')} />}>
+      title={t('Categories')}
+      actions={<IconButton label={t('New category')} Icon={Plus} onPress={() => setEditing('new')} />}>
       <Segmented
         options={[
-          { value: 'expense', label: 'Expenses' },
-          { value: 'income', label: 'Income' },
+          { value: 'expense', label: t('Expenses') },
+          { value: 'income', label: t('Income') },
         ]}
         value={kind}
         onChange={setKind}
@@ -53,7 +56,7 @@ export default function CategoriesScreen() {
           <Pressable
             key={category.id}
             accessibilityRole="button"
-            accessibilityLabel={`Edit ${category.name}`}
+            accessibilityLabel={t('Edit {name}', { name: category.name })}
             onPress={() => setEditing(category)}
             className="flex-row items-center gap-3 py-2 active:opacity-60">
             <CategoryIcon icon={category.icon} color={category.color} />
@@ -69,7 +72,7 @@ export default function CategoriesScreen() {
       <Sheet
         visible={editing !== null}
         onClose={close}
-        title={editing === 'new' ? 'New category' : 'Edit category'}>
+        title={editing === 'new' ? t('New category') : t('Edit category')}>
         {editing !== null && (
           <CategoryEditor
             kind={kind}

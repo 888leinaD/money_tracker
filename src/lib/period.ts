@@ -1,4 +1,5 @@
 import { addDays, daysBetween, shortDate, startOfDay } from './dates';
+import { currentLocale, t } from './i18n';
 
 export type Period = 'week' | 'month' | 'year' | 'custom';
 
@@ -32,9 +33,9 @@ export function previousRange(period: Period, offset: number, range: Range): Ran
 export const contains = (range: Range, date: Date) => date >= range.from && date < range.to;
 
 export function rangeLabel(period: Period, offset: number, range: Range) {
-  if (period !== 'custom' && offset === 0) return `This ${period}`;
-  if (period !== 'custom' && offset === -1) return `Last ${period}`;
+  if (period !== 'custom' && offset === 0) return t(`This ${period}`);
+  if (period !== 'custom' && offset === -1) return t(`Last ${period}`);
   if (period === 'year') return String(range.from.getFullYear());
-  if (period === 'month') return range.from.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  if (period === 'month') return range.from.toLocaleDateString(currentLocale(), { month: 'long', year: 'numeric' });
   return `${shortDate(range.from)} – ${shortDate(addDays(range.to, -1))}`;
 }

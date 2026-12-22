@@ -12,9 +12,10 @@ import { getRecurring, setRecurringAmount, stopRecurring, type Recurring } from 
 import { useDbQuery } from '@/db/use-db-query';
 import { confirmDestructive } from '@/lib/confirm';
 import { shortDate } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { amountInput, parseAmount, useMoney } from '@/lib/money';
 
-const every = { week: 'Every week', month: 'Every month', year: 'Every year' } as const;
+const every = (interval: 'week' | 'month' | 'year') => t(`Every ${interval}`);
 
 /** Transactions that come back on their own, like rent, a salary or a subscription. */
 export default function RecurringScreen() {
@@ -23,14 +24,14 @@ export default function RecurringScreen() {
   const [editing, setEditing] = useState<Recurring | null>(null);
 
   return (
-    <Page title="Recurring">
+    <Page title={t('Recurring')}>
       <AppText tone="muted" className="text-sm">
-        To add one, create a transaction and choose Repeat under Advanced options.
+        {t('To add one, create a transaction and choose Repeat under Advanced options.')}
       </AppText>
       {rules && rules.length === 0 && (
         <Card>
           <AppText tone="muted" className="text-base">
-            Nothing repeats yet. Rent, salary and subscriptions are good candidates.
+            {t('Nothing repeats yet. Rent, salary and subscriptions are good candidates.')}
           </AppText>
         </Card>
       )}
@@ -40,7 +41,7 @@ export default function RecurringScreen() {
             <Pressable
               key={rule.id}
               accessibilityRole="button"
-              accessibilityHint="Change the amount or stop it"
+              accessibilityHint={t('Change the amount or stop it')}
               onPress={() => setEditing(rule)}
               className="flex-row items-center gap-3 py-3 active:opacity-60">
               <CategoryIcon icon={rule.category.icon} color={rule.category.color} />
@@ -49,7 +50,7 @@ export default function RecurringScreen() {
                   {rule.place ?? rule.category.name}
                 </AppText>
                 <AppText tone="muted" numberOfLines={1} className="text-sm">
-                  {every[rule.interval]} · next on {shortDate(rule.nextAt)}
+                  {every(rule.interval)} · {t('next on {date}', { date: shortDate(rule.nextAt) })}
                 </AppText>
               </View>
               <AppText weight="semi" tone={rule.amountCents > 0 ? 'positive' : 'content'} className="text-base">
@@ -75,12 +76,14 @@ function EditRecurring({ rule, onDone }: { rule: Recurring; onDone: () => void }
   return (
     <View className="gap-3 px-5">
       <AppText tone="muted" className="text-sm">
-        {every[rule.interval]}. A new amount applies from {shortDate(rule.nextAt)} on. Ones already added stay as they
-        are.
+        {every(rule.interval)}.{' '}
+        {t('A new amount applies from {date} on. Ones already added stay as they are.', {
+          date: shortDate(rule.nextAt),
+        })}
       </AppText>
       <AmountInput value={amount} onChangeText={setAmount} />
       <Button
-        label={cents === null ? 'Enter an amount' : 'Save amount'}
+        label={cents === null ? t('Enter an amount') : t('Save amount')}
         disabled={cents === null}
         onPress={() => {
           if (cents === null) return;
@@ -90,12 +93,12 @@ function EditRecurring({ rule, onDone }: { rule: Recurring; onDone: () => void }
       />
       <Button
         variant="danger"
-        label="Stop repeating"
+        label={t('Stop repeating')}
         onPress={() =>
           confirmDestructive({
-            title: 'Stop repeating?',
-            message: 'No new ones are added. The ones already added stay.',
-            action: 'Stop',
+            title: t('Stop repeating?'),
+            message: t('No new ones are added. The ones already added stay.'),
+            action: t('Stop'),
             onConfirm: () => {
               stopRecurring(rule.id);
               onDone();

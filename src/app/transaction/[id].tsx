@@ -5,6 +5,7 @@ import { closeForm } from '@/components/form-screen';
 import { TransactionForm } from '@/components/transaction-form';
 import { deleteTransaction, getTransaction, updateTransaction } from '@/db/queries';
 import { confirmDestructive } from '@/lib/confirm';
+import { t } from '@/lib/i18n';
 
 export default function EditTransactionScreen() {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
@@ -14,8 +15,8 @@ export default function EditTransactionScreen() {
 
   return (
     <TransactionForm
-      heading="Edit transaction"
-      saveLabel="Save changes"
+      heading={t('Edit transaction')}
+      saveLabel={t('Save changes')}
       initial={item}
       onSave={(input) => {
         updateTransaction(id, input);
@@ -23,9 +24,9 @@ export default function EditTransactionScreen() {
       }}
       onDelete={() =>
         confirmDestructive({
-          title: 'Delete this transaction?',
-          message: 'This cannot be undone.',
-          action: 'Delete',
+          title: t('Delete this transaction?'),
+          message: t('This cannot be undone.'),
+          action: t('Delete'),
           onConfirm: () => {
             deleteTransaction(id);
             closeForm();

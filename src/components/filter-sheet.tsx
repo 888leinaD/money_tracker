@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import type { Kind } from '@/db/schema';
 
+import { t } from '@/lib/i18n';
 import { Button } from './button';
 import { FilterFields, type LabelFilter } from './filter-fields';
 import { Sheet } from './sheet';
@@ -30,16 +31,16 @@ function OpenFilterSheet({ value, kind, onApply, onClose }: Omit<Props, 'visible
     <Sheet
       visible
       onClose={onClose}
-      title="Filter"
+      title={t('Filter')}
       footer={
         <View className="flex-row gap-3">
           <Button
             className="flex-1"
             variant="secondary"
-            label="Clear"
+            label={t('Clear')}
             onPress={() => apply({ categoryIds: [], tagIds: [], tagMatch: 'any' })}
           />
-          <Button className="flex-1" label="Apply" onPress={() => apply(draft)} />
+          <Button className="flex-1" label={t('Apply')} onPress={() => apply(draft)} />
         </View>
       }>
       <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0, flexShrink: 1 }}>

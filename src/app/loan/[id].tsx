@@ -16,6 +16,7 @@ import { addLoanPayment, deleteLoanPayment, getLoan, type Loan } from '@/db/loan
 import { useDbQuery } from '@/db/use-db-query';
 import { confirmDestructive } from '@/lib/confirm';
 import { dayLabel, shortDate } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { amountInput, parseAmount, useMoney } from '@/lib/money';
 
 export default function LoanScreen() {
@@ -33,14 +34,18 @@ export default function LoanScreen() {
       title={loan.person}
       actions={
         <IconButton
-          label="Edit loan"
+          label={t('Edit loan')}
           Icon={Pencil}
           onPress={() => router.push({ pathname: '/loan/edit', params: { id } })}
         />
       }>
       <Card>
         <AppText tone="muted" className="text-sm">
-          {loan.leftCents === 0 ? 'Paid back' : loan.direction === 'lent' ? 'Still owed to you' : 'You still owe'}
+          {loan.leftCents === 0
+            ? t('Paid back')
+            : loan.direction === 'lent'
+              ? t('Still owed to you')
+              : t('You still owe')}
         </AppText>
         <AppText weight="strong" adjustsFontSizeToFit numberOfLines={1} className="pb-4 pt-1 text-4xl">
           {money(loan.leftCents)}
@@ -52,15 +57,19 @@ export default function LoanScreen() {
           />
         </View>
         <AppText tone="muted" className="pt-3 text-sm">
-          {money(loan.paidCents)} of {money(loan.amountCents)} paid back
+          {t('{paid} of {total} paid back', { paid: money(loan.paidCents), total: money(loan.amountCents) })}
         </AppText>
-        {loan.leftCents > 0 && <Button className="mt-5" label="Add payment" onPress={() => setPaying(true)} />}
+        {loan.leftCents > 0 && <Button className="mt-5" label={t('Add payment')} onPress={() => setPaying(true)} />}
       </Card>
       <Card>
         <AppText className="text-base">
-          {loan.direction === 'lent' ? 'Lent on' : 'Borrowed on'} {shortDate(loan.occurredAt)}
+          {loan.direction === 'lent'
+            ? t('Lent on {date}', { date: shortDate(loan.occurredAt) })
+            : t('Borrowed on {date}', { date: shortDate(loan.occurredAt) })}
         </AppText>
-        {loan.dueAt && <AppText className="pt-1 text-base">Due on {shortDate(loan.dueAt)}</AppText>}
+        {loan.dueAt && (
+          <AppText className="pt-1 text-base">{t('Due on {date}', { date: shortDate(loan.dueAt) })}</AppText>
+        )}
         {loan.note && (
           <AppText tone="muted" className="pt-1 text-base">
             {loan.note}
@@ -70,7 +79,7 @@ export default function LoanScreen() {
       {loan.payments.length > 0 && (
         <Card>
           <AppText weight="semi" accessibilityRole="header" className="pb-2 text-lg">
-            Payments
+            {t('Payments')}
           </AppText>
           {loan.payments.map((payment) => (
             <View key={payment.id} className="flex-row items-center gap-3 py-1">
@@ -83,13 +92,13 @@ export default function LoanScreen() {
                 </AppText>
               </View>
               <IconButton
-                label="Delete payment"
+                label={t('Delete payment')}
                 Icon={Trash}
                 onPress={() =>
                   confirmDestructive({
-                    title: 'Delete this payment?',
-                    message: `${money(payment.amountCents)} will count as not paid back.`,
-                    action: 'Delete',
+                    title: t('Delete this payment?'),
+                    message: t('{amount} will count as not paid back.', { amount: money(payment.amountCents) }),
+                    action: t('Delete'),
                     onConfirm: () => deleteLoanPayment(payment.id),
                   })
                 }
@@ -111,14 +120,14 @@ function PaymentSheet({ loan, onClose }: { loan: Loan; onClose: () => void }) {
   const tooMuch = cents !== null && cents > loan.leftCents;
 
   return (
-    <Sheet visible onClose={onClose} title="Add payment">
+    <Sheet visible onClose={onClose} title={t('Add payment')}>
       <View className="gap-3 px-5">
         <AmountInput value={amount} onChangeText={setAmount} />
-        <FormRow label="Paid on">
+        <FormRow label={t('Paid on')}>
           <DateTimeButton mode="date" value={date} onChange={setDate} />
         </FormRow>
         <Button
-          label={cents === null ? 'Enter an amount' : tooMuch ? 'More than what is left' : 'Save payment'}
+          label={cents === null ? t('Enter an amount') : tooMuch ? t('More than what is left') : t('Save payment')}
           disabled={cents === null || tooMuch}
           onPress={() => {
             if (cents === null) return;

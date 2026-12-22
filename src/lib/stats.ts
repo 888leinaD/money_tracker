@@ -3,6 +3,7 @@ import type { TransactionItem } from '@/db/queries';
 import { addDays, daysBetween, shortDate } from './dates';
 import { countedCents } from './parts';
 import { contains, type Range } from './period';
+import { currentLocale } from './i18n';
 
 export type Bucket = Range & { unit: 'day' | 'week' | 'month'; label: string; title: string; cents: number };
 
@@ -33,14 +34,14 @@ export function toBuckets(range: Range, items: TransactionItem[], categoryIds?: 
 function bucketNames(from: Date, to: Date, unit: Bucket['unit'], length: number) {
   if (unit === 'month') {
     return {
-      label: from.toLocaleDateString('en-US', { month: 'narrow' }),
-      title: from.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      label: from.toLocaleDateString(currentLocale(), { month: 'narrow' }),
+      title: from.toLocaleDateString(currentLocale(), { month: 'long', year: 'numeric' }),
     };
   }
   if (unit === 'week') return { label: shortDate(from), title: `${shortDate(from)} – ${shortDate(addDays(to, -1))}` };
   return {
-    label: length <= 7 ? from.toLocaleDateString('en-US', { weekday: 'short' }) : String(from.getDate()),
-    title: from.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+    label: length <= 7 ? from.toLocaleDateString(currentLocale(), { weekday: 'short' }) : String(from.getDate()),
+    title: from.toLocaleDateString(currentLocale(), { weekday: 'long', month: 'short', day: 'numeric' }),
   };
 }
 

@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
 import { cn } from '@/lib/cn';
+import { t } from '@/lib/i18n';
 import { useMoney } from '@/lib/money';
 import { niceCeiling, type Bucket } from '@/lib/stats';
 import { useTheme } from '@/theme/theme';
@@ -53,7 +54,7 @@ export function TimeBars({ buckets, format, axisFormat, summary }: TimeBarsProps
           summary
         ) : (
           <>
-            {shown ? shown.title : `Average per ${buckets[0]?.unit}`}
+            {shown ? shown.title : t(`Average per ${buckets[0]?.unit ?? 'day'}`)}
             {' · '}
             <AppText weight="semi" className="text-sm">
               {money(shown ? shown.cents : Math.round(average))}
@@ -150,7 +151,7 @@ export function RankBars({ rows, total }: { rows: BarRow[]; total: number }) {
         <Pressable
           key={row.key}
           accessibilityRole="button"
-          accessibilityHint="Shows these transactions"
+          accessibilityHint={t('Shows these transactions')}
           onPress={row.onPress}
           className="flex-row items-center gap-3 py-2.5 active:opacity-60">
           {row.icon}
@@ -245,7 +246,7 @@ export function Donut({ slices, total }: { slices: Slice[]; total: number }) {
         </Svg>
         <View pointerEvents="none" className="absolute inset-0 items-center justify-center px-12">
           <AppText tone="muted" numberOfLines={1} className="text-sm">
-            {shown ? shown.label : 'Total'}
+            {shown ? shown.label : t('Total')}
           </AppText>
           <AppText weight="strong" adjustsFontSizeToFit numberOfLines={1} className="text-2xl">
             {money(shown ? shown.cents : total)}
@@ -258,7 +259,7 @@ export function Donut({ slices, total }: { slices: Slice[]; total: number }) {
         </View>
       </View>
       <AppText tone="muted" className="pt-3 text-xs">
-        Tap a slice to see what it is
+        {t('Tap a slice to see what it is')}
       </AppText>
     </View>
   );

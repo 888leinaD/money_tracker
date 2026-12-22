@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { getCategories } from '@/db/labels';
 import type { Kind } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
+import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme/theme';
 
 import { Button } from './button';
@@ -37,7 +38,7 @@ export function CategoryPicker({ title, kind, selectedIds, onToggle, multiple }:
   // What is selected stays visible, even when it is not among the most used.
   const short = categories.filter((c, index) => index < SHORT_LIST || selectedIds.includes(c.id));
   const label = (c: (typeof categories)[number]) =>
-    !kind && c.isFallback && c.kind === 'income' ? `${c.name} (income)` : c.name;
+    !kind && c.isFallback && c.kind === 'income' ? t('{name} (income)', { name: c.name }) : c.name;
 
   const close = () => setSheet('closed');
   const create = (name: string) => {
@@ -46,7 +47,7 @@ export function CategoryPicker({ title, kind, selectedIds, onToggle, multiple }:
   };
 
   return (
-    <Section title={title} action={{ label: 'Show all', onPress: () => setSheet('all') }}>
+    <Section title={title} action={{ label: t('Show all'), onPress: () => setSheet('all') }}>
       <View className="flex-row flex-wrap gap-2">
         {short.map((c) => (
           <Chip
@@ -59,8 +60,8 @@ export function CategoryPicker({ title, kind, selectedIds, onToggle, multiple }:
         ))}
         {kind && (
           <Chip
-            label="New"
-            accessibilityLabel="New category"
+            label={t('New')}
+            accessibilityLabel={t('New category')}
             selected={false}
             onPress={() => create('')}
             icon={<Plus color={colors.accent} size={16} />}
@@ -71,8 +72,8 @@ export function CategoryPicker({ title, kind, selectedIds, onToggle, multiple }:
         visible={sheet !== 'closed'}
         onClose={close}
         tall={sheet === 'all'}
-        title={sheet === 'new' ? 'New category' : multiple ? 'Choose categories' : 'Choose a category'}
-        footer={multiple && sheet === 'all' && <Button label="Done" onPress={close} />}>
+        title={sheet === 'new' ? t('New category') : multiple ? t('Choose categories') : t('Choose a category')}
+        footer={multiple && sheet === 'all' && <Button label={t('Done')} onPress={close} />}>
         {sheet === 'new' && kind ? (
           <CategoryEditor
             kind={kind}
@@ -90,14 +91,14 @@ export function CategoryPicker({ title, kind, selectedIds, onToggle, multiple }:
               icon: <CategoryIcon icon={c.icon} color={c.color} />,
             }))}
             selectedIds={selectedIds}
-            searchLabel="Search categories"
+            searchLabel={t('Search categories')}
             onPress={(id) => {
               onToggle(id);
               if (!multiple) close();
             }}
             onCreate={kind && create}
-            createLabel={(text) => `Create "${text}"`}
-            newLabel="New category"
+            createLabel={(text) => t('Create "{name}"', { name: text })}
+            newLabel={t('New category')}
           />
         )}
       </Sheet>

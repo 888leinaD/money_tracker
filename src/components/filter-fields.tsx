@@ -1,6 +1,7 @@
 import type { Kind } from '@/db/schema';
 import type { Filter } from '@/lib/filter';
 
+import { t } from '@/lib/i18n';
 import { AppText } from './app-text';
 import { CategoryPicker } from './category-picker';
 import { Segmented } from './segmented';
@@ -17,22 +18,22 @@ export function FilterFields({ value, onChange, kind }: Props) {
   return (
     <>
       <CategoryPicker
-        title="Categories"
+        title={t('Categories')}
         kind={kind}
         multiple
         selectedIds={value.categoryIds}
         onToggle={(id) => onChange({ ...value, categoryIds: toggle(value.categoryIds, id) })}
       />
       <TagPicker
-        title="Tags"
+        title={t('Tags')}
         isSelected={(tag) => value.tagIds.includes(tag.id)}
         onToggle={(tag) => onChange({ ...value, tagIds: toggle(value.tagIds, tag.id) })}
       />
       {value.tagIds.length > 1 && (
         <Segmented
           options={[
-            { value: 'any', label: 'Has any of the tags' },
-            { value: 'all', label: 'Has all of the tags' },
+            { value: 'any', label: t('Has any of the tags') },
+            { value: 'all', label: t('Has all of the tags') },
           ]}
           value={value.tagMatch}
           onChange={(tagMatch) => onChange({ ...value, tagMatch })}
@@ -40,7 +41,7 @@ export function FilterFields({ value, onChange, kind }: Props) {
       )}
       {value.categoryIds.length > 0 && value.tagIds.length > 0 && (
         <AppText tone="muted" className="text-sm">
-          Counts transactions that match both a category and the tags.
+          {t('Counts transactions that match both a category and the tags.')}
         </AppText>
       )}
     </>

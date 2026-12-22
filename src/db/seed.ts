@@ -1,4 +1,5 @@
 import { daysAgo } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 
 import { saveBudget, type BudgetInput } from './budgets';
@@ -25,14 +26,17 @@ const defaults: (typeof categories.$inferInsert)[] = [
 export function seedCategories() {
   const existing = db.select().from(categories).all();
   if (existing.length === 0) {
-    db.insert(categories).values(defaults).run();
+    // Named in the app's language. They are the person's own from then on, so they don't change with it later.
+    db.insert(categories)
+      .values(defaults.map((category) => ({ ...category, name: t(category.name) })))
+      .run();
     return;
   }
   // Deleting a category needs somewhere to move its transactions, so each kind must have a fallback.
   for (const kind of ['expense', 'income'] as const) {
     if (existing.some((c) => c.kind === kind && c.isFallback)) continue;
     db.insert(categories)
-      .values({ kind, name: 'Other', icon: 'other', color: '#8492A6', isFallback: true })
+      .values({ kind, name: t('Other'), icon: 'other', color: '#8492A6', isFallback: true })
       .onConflictDoUpdate({ target: [categories.kind, categories.name], set: { isFallback: true } })
       .run();
   }
@@ -61,11 +65,18 @@ export function moveOldBudget() {
 export function addSampleData() {
   const all = db.select().from(categories).all();
   const other = (kind: Category['kind']) => all.find((c) => c.kind === kind && c.isFallback)!;
-  const add = (place: string, amount: number, kind: Category['kind'], category: string, days: number, tags: string[] = []) => ({
+  const add = (
+    place: string,
+    amount: number,
+    kind: Category['kind'],
+    category: string,
+    days: number,
+    tags: string[] = []
+  ) => ({
     place,
     note: null,
     amountCents: Math.round(amount * 100),
-    categoryId: (all.find((c) => c.kind === kind && c.name === category) ?? other(kind)).id,
+    categoryId: (all.find((c) => c.kind === kind && (c.name === category || c.name === t(category))) ?? other(kind)).id,
     occurredAt: daysAgo(days),
     tags,
   });
@@ -80,7 +91,7 @@ export function addSampleData() {
     add('Northwind payroll', 3200, 'income', 'Salary', 1),
     add('Whole Foods', -64.2, 'expense', 'Groceries', 0, ['weekly-shop']),
   ]);
-  const eatingOut = all.find((c) => c.name === 'Eating out');
+  const eatingOut = all.find((c) => c.name === 'Eating out' || c.name === t('Eating out'));
   saveBudget(null, {
     ...budgetDefaults,
     name: 'Out with friends',

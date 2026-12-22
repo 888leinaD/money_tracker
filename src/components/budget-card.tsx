@@ -4,30 +4,36 @@ import { budgetRange, type Budget } from '@/db/budgets';
 import { cn } from '@/lib/cn';
 import { days, daysBetween } from '@/lib/dates';
 import { describeFilter } from '@/lib/filter';
+import { t } from '@/lib/i18n';
 import { useMoney } from '@/lib/money';
 
 import { AppText } from './app-text';
 import { PressableCard } from './screen';
 
-const periodNames = { week: 'Weekly', month: 'Monthly', year: 'Yearly', custom: 'Custom dates' };
+const periodNames = () => ({ week: t('Weekly'), month: t('Monthly'), year: t('Yearly'), custom: t('Custom dates') });
+
+/** The monthly budget is saved in English, so its name is translated when shown. */
+export const budgetName = (budget: Pick<Budget, 'isDefault' | 'name'>) =>
+  budget.isDefault ? t('Monthly budget') : budget.name;
 
 /** "Weekly · Eating out · #with-friends" */
 export function describeBudget(budget: Budget) {
-  if (budget.isDefault) return 'All spending';
+  if (budget.isDefault) return t('All spending');
   const labels = describeFilter(
     budget.categories.map((category) => category.name),
     budget.tags.map((tag) => tag.name),
     budget.tagMatch
   );
-  return `${periodNames[budget.period]} · ${labels}`;
+  return `${periodNames()[budget.period]} · ${labels}`;
 }
 
 function timeLeft(budget: Budget) {
   const { from, to } = budgetRange(budget);
   const now = new Date();
-  if (now >= to) return 'ended';
-  if (now < from) return `starts in ${days(daysBetween(now, from))}`;
-  return `${budget.period === 'custom' ? 'ends' : 'resets'} in ${days(daysBetween(now, to))}`;
+  if (now >= to) return t('ended');
+  if (now < from) return t('starts in {days}', { days: days(daysBetween(now, from)) });
+  const left = days(daysBetween(now, to));
+  return budget.period === 'custom' ? t('ends in {days}', { days: left }) : t('resets in {days}', { days: left });
 }
 
 type ProgressProps = {
@@ -54,7 +60,9 @@ export function BudgetProgress({ limitCents, spent, note }: ProgressProps) {
         <AppText weight="semi" tone={over ? 'negative' : 'content'} className="text-sm">
           {money(Math.abs(limitCents - spent))}
         </AppText>{' '}
-        {over ? 'over' : 'left of'} {money(limitCents)}
+        {over
+          ? t('over {amount}', { amount: money(limitCents) })
+          : t('left of {amount}', { amount: money(limitCents) })}
         {note && ` · ${note}`}
       </AppText>
     </View>
@@ -65,10 +73,10 @@ type CardProps = { budget: Budget; spent: number; onPress: () => void };
 
 export function BudgetCard({ budget, spent, onPress }: CardProps) {
   return (
-    <PressableCard accessibilityHint="Opens the budget" onPress={onPress}>
+    <PressableCard accessibilityHint={t('Opens the budget')} onPress={onPress}>
       <View className="flex-row items-baseline justify-between gap-3">
         <AppText weight="semi" numberOfLines={1} className="flex-1 text-lg">
-          {budget.name}
+          {budgetName(budget)}
         </AppText>
         <AppText weight="medium" tone={spent > budget.limitCents ? 'negative' : 'muted'} className="text-sm">
           {Math.round((spent / budget.limitCents) * 100)}% used

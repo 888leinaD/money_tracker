@@ -9,6 +9,7 @@ import { Page } from '@/components/page';
 import { deleteFavorite, favoriteName, getFavorites, usePickedFavorite, type Favorite } from '@/db/favorites';
 import { useDbQuery } from '@/db/use-db-query';
 import { confirmDestructive } from '@/lib/confirm';
+import { t } from '@/lib/i18n';
 import { useMoney } from '@/lib/money';
 
 /** Opened from the transaction form. Tapping a favourite fills the form in. */
@@ -23,15 +24,16 @@ export default function FavoritesScreen() {
   };
 
   return (
-    <Page title="Favourites">
+    <Page title={t('Favourites')}>
       {favorites.length === 0 ? (
         <AppText tone="muted" className="px-2 text-base">
-          No favourites yet. Fill in a transaction you add often, like your morning coffee, and tap Save as favourite.
-          Next time it takes one tap.
+          {t(
+            'No favourites yet. Fill in a transaction you add often, like your morning coffee, and tap Save as favourite. Next time it takes one tap.'
+          )}
         </AppText>
       ) : (
         <AppText tone="muted" className="px-2 text-sm">
-          Tap one to fill in the transaction. You can still change anything before saving.
+          {t('Tap one to fill in the transaction. You can still change anything before saving.')}
         </AppText>
       )}
       {favorites.map((favorite) => (
@@ -54,7 +56,7 @@ function FavoriteRow({ favorite, onPress }: { favorite: Favorite; onPress: () =>
     <View className="flex-row items-center gap-2 rounded-2xl border border-line bg-surface p-1.5 pl-3">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Use ${name}`}
+        accessibilityLabel={t('Use {name}', { name })}
         onPress={onPress}
         className="flex-1 flex-row items-center gap-3 py-2 active:opacity-60">
         <CategoryIcon icon={favorite.category.icon} color={favorite.category.color} />
@@ -72,17 +74,17 @@ function FavoriteRow({ favorite, onPress }: { favorite: Favorite; onPress: () =>
           weight="semi"
           tone={favorite.amountCents && favorite.amountCents > 0 ? 'positive' : 'content'}
           className="text-base">
-          {favorite.amountCents === null ? 'Any amount' : money(Math.abs(favorite.amountCents))}
+          {favorite.amountCents === null ? t('Any amount') : money(Math.abs(favorite.amountCents))}
         </AppText>
       </Pressable>
       <IconButton
-        label={`Delete ${name}`}
+        label={t('Delete {name}', { name })}
         Icon={Trash}
         onPress={() =>
           confirmDestructive({
-            title: `Delete ${name}?`,
-            message: 'Transactions you added with it stay.',
-            action: 'Delete',
+            title: t('Delete {name}?', { name }),
+            message: t('Transactions you added with it stay.'),
+            action: t('Delete'),
             onConfirm: () => deleteFavorite(favorite.id),
           })
         }

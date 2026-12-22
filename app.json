@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Money Tracker",
-    "slug": "money-tracker",
-    "version": "0.10.0",
+    "name": "Bloceq",
+    "slug": "bloceq",
+    "version": "0.11.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,9 +11,9 @@
     },
     "android": {
       "package": "com.moneytracker.app",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#E8F1FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,21 +30,33 @@
       "expo-router",
       "expo-sqlite",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#F3F5F9",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#070B14"
+          }
+        }
+      ],
       "@react-native-community/datetimepicker",
       "expo-sharing",
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Money Tracker uses the camera to take photos of your receipts.",
+          "cameraPermission": "Bloceq uses the camera to take photos of your receipts.",
           "microphonePermission": false
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "Money Tracker shows the receipt photos it saved.",
-          "savePhotosPermission": "Money Tracker saves receipt photos in the money_tracker album.",
+          "photosPermission": "Bloceq shows the receipt photos it saved.",
+          "savePhotosPermission": "Bloceq saves receipt photos in the Bloceq album.",
           "granularPermissions": [
             "photo"
           ]
@@ -54,11 +66,11 @@
         "expo-notifications",
         {
           "icon": "./assets/android-icon-monochrome.png",
-          "color": "#3B8FFF"
+          "color": "#1F6FE5"
         }
       ]
     ],
-    "scheme": "moneytracker",
+    "scheme": "bloceq",
     "experiments": {
       "typedRoutes": true
     }

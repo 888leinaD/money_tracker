@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { ensureTag, getTags } from '@/db/labels';
 import type { Tag } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
+import { t } from '@/lib/i18n';
 import { normalizeTag } from '@/lib/text';
 import { useTheme } from '@/theme/theme';
 
@@ -49,7 +50,7 @@ export function TagPicker({ title, isSelected, onToggle, unsaved = [], onToggleU
   };
 
   return (
-    <Section title={title} action={{ label: 'Show all', onPress: () => setSheet('all') }}>
+    <Section title={title} action={{ label: t('Show all'), onPress: () => setSheet('all') }}>
       <View className="flex-row flex-wrap gap-2">
         {short.map((tag) => (
           <Chip key={tag.id} label={`#${tag.name}`} selected={isSelected(tag)} onPress={() => onToggle(tag)} />
@@ -58,8 +59,8 @@ export function TagPicker({ title, isSelected, onToggle, unsaved = [], onToggleU
           <Chip key={name} label={`#${name}`} selected onPress={() => onToggleUnsaved?.(name)} />
         ))}
         <Chip
-          label="New"
-          accessibilityLabel="New tag"
+          label={t('New')}
+          accessibilityLabel={t('New tag')}
           selected={false}
           onPress={() => openNew('')}
           icon={<Plus color={colors.accent} size={16} />}
@@ -67,18 +68,18 @@ export function TagPicker({ title, isSelected, onToggle, unsaved = [], onToggleU
       </View>
       {tags.length === 0 && (
         <AppText tone="muted" className="text-sm">
-          Tags say who you were with, which trip it was, or anything else.
+          {t('Tags say who you were with, which trip it was, or anything else.')}
         </AppText>
       )}
       <Sheet
         visible={sheet !== 'closed'}
         onClose={close}
         tall={sheet === 'all'}
-        title={sheet === 'new' ? 'New tag' : 'Choose tags'}
+        title={sheet === 'new' ? t('New tag') : t('Choose tags')}
         footer={
           sheet === 'new' ? (
             <Button
-              label={normalizeTag(newName) ? `Create #${normalizeTag(newName)}` : 'Enter a name'}
+              label={normalizeTag(newName) ? t('Create #{name}', { name: normalizeTag(newName) }) : t('Enter a name')}
               disabled={!normalizeTag(newName)}
               onPress={() => {
                 add(newName);
@@ -86,14 +87,14 @@ export function TagPicker({ title, isSelected, onToggle, unsaved = [], onToggleU
               }}
             />
           ) : (
-            <Button label="Done" onPress={close} />
+            <Button label={t('Done')} onPress={close} />
           )
         }>
         {sheet === 'new' ? (
           <View className="px-5">
             <Field
-              accessibilityLabel="Tag name"
-              placeholder="e.g. vacation or with-friends"
+              accessibilityLabel={t('Tag name')}
+              placeholder={t('e.g. vacation or with-friends')}
               autoCapitalize="none"
               autoCorrect={false}
               autoFocus
@@ -109,14 +110,14 @@ export function TagPicker({ title, isSelected, onToggle, unsaved = [], onToggleU
           <OptionList
             options={tags.map((tag) => ({ id: tag.id, label: tag.name }))}
             selectedIds={tags.filter(isSelected).map((tag) => tag.id)}
-            searchLabel="Search tags"
+            searchLabel={t('Search tags')}
             onPress={(id) => {
               const tag = tags.find((t) => t.id === id);
               if (tag) onToggle(tag);
             }}
             onCreate={(text) => (text ? add(text) : openNew(''))}
-            createLabel={(text) => `Create #${normalizeTag(text)}`}
-            newLabel="New tag"
+            createLabel={(text) => t('Create #{name}', { name: normalizeTag(text) })}
+            newLabel={t('New tag')}
           />
         )}
       </Sheet>

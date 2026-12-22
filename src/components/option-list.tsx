@@ -3,6 +3,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import { useState, type ReactNode } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 
+import { t } from '@/lib/i18n';
 import { fold } from '@/lib/text';
 import { useTheme } from '@/theme/theme';
 
@@ -84,7 +85,7 @@ export function OptionList({ options, selectedIds, onPress, searchLabel, onCreat
         ListEmptyComponent={
           canCreate ? undefined : (
             <AppText tone="muted" className="py-4 text-base">
-              {text ? 'Nothing found.' : 'Nothing here yet.'}
+              {text ? t('Nothing found.') : t('Nothing here yet.')}
             </AppText>
           )
         }

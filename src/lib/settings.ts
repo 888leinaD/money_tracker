@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+export type LanguageSetting = 'system' | 'en' | 'sk' | 'cs' | 'de' | 'pl';
 
 /** The work hours tracker. Off until the user turns it on. */
 export type WorkSettings = {
@@ -40,11 +41,14 @@ export const defaultWork: WorkSettings = {
 type Settings = {
   theme: ThemePreference;
   currency: string;
+  /** 'system' follows the phone's language. */
+  language: LanguageSetting;
   work: WorkSettings;
   /** Only read once, to turn it into the default budget. See moveOldBudget. */
   monthlyBudgetCents: number | null;
   setTheme: (theme: ThemePreference) => void;
   setCurrency: (currency: string) => void;
+  setLanguage: (language: LanguageSetting) => void;
   setWork: (changes: Partial<WorkSettings>) => void;
   setMonthlyBudget: (cents: number | null) => void;
 };
@@ -58,6 +62,8 @@ export const useSettings = create<Settings>()(
       monthlyBudgetCents: null,
       setTheme: (theme) => set({ theme }),
       setCurrency: (currency) => set({ currency }),
+      language: 'system',
+      setLanguage: (language) => set({ language }),
       work: defaultWork,
       setWork: (changes) => set((state) => ({ work: { ...state.work, ...changes } })),
       setMonthlyBudget: (monthlyBudgetCents) => set({ monthlyBudgetCents }),

@@ -16,6 +16,7 @@ import { getSummary, getTransactions } from '@/db/queries';
 import { useDbQuery } from '@/db/use-db-query';
 import { greeting } from '@/lib/dates';
 import { emptyFilter } from '@/lib/filter';
+import { t } from '@/lib/i18n';
 import { useMoney } from '@/lib/money';
 import { useSettings } from '@/lib/settings';
 import { useTheme } from '@/theme/theme';
@@ -34,11 +35,11 @@ export default function HomeScreen() {
 
   return (
     <Screen
-      title="My finances"
+      title={t('My finances')}
       eyebrow={greeting()}
       actions={
         <IconButton
-          label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+          label={isDark ? t('Switch to light theme') : t('Switch to dark theme')}
           Icon={isDark ? Sun : Moon}
           onPress={() => setTheme(isDark ? 'light' : 'dark')}
         />
@@ -54,14 +55,14 @@ export default function HomeScreen() {
       ) : (
         <Card>
           <AppText weight="semi" className="text-lg">
-            Monthly budget
+            {t('Monthly budget')}
           </AppText>
           <AppText tone="muted" className="pb-4 pt-1 text-base">
-            Set a limit for the month to see how much is left.
+            {t('Set a limit for the month to see how much is left.')}
           </AppText>
           <Button
             variant="secondary"
-            label="Set monthly budget"
+            label={t('Set monthly budget')}
             onPress={() => router.push({ pathname: '/budget/edit', params: { kind: 'default' } })}
           />
         </Card>
@@ -69,15 +70,15 @@ export default function HomeScreen() {
       <Card>
         <View className="flex-row items-center justify-between pb-2">
           <AppText weight="semi" accessibilityRole="header" className="text-lg">
-            Recent activity
+            {t('Recent activity')}
           </AppText>
-          {recent.length > 0 && <TextLink label="See all" onPress={() => router.push('/transactions')} />}
+          {recent.length > 0 && <TextLink label={t('See all')} onPress={() => router.push('/transactions')} />}
         </View>
         {recent.length > 0 ? (
           recent.map((item) => <TransactionRow key={item.id} item={item} />)
         ) : (
           <AppText tone="muted" className="py-4 text-base">
-            Nothing here yet. Add your first transaction and it will show up here.
+            {t('Nothing here yet. Add your first transaction and it will show up here.')}
           </AppText>
         )}
       </Card>
@@ -94,7 +95,7 @@ function BalanceCard({ balance, balanceBefore, onLoan }: BalanceProps) {
   return (
     <Card>
       <AppText tone="muted" className="text-sm">
-        Total balance
+        {t('Total balance')}
       </AppText>
       <AppText weight="strong" adjustsFontSizeToFit numberOfLines={1} className="pt-1 text-5xl">
         {whole}
@@ -108,19 +109,21 @@ function BalanceCard({ balance, balanceBefore, onLoan }: BalanceProps) {
         weight="medium"
         tone={change > 0 ? 'positive' : change < 0 ? 'negative' : 'muted'}
         className="pt-1 text-sm">
-        {money(change, { sign: true })} this month
+        {t('{amount} this month', { amount: money(change, { sign: true }) })}
       </AppText>
       {onLoan !== 0 && (
         <AppText tone="muted" className="pt-1 text-sm">
-          {onLoan < 0 ? `${money(-onLoan)} lent out is not included` : `Includes ${money(onLoan)} you owe`}
+          {onLoan < 0
+            ? t('{amount} lent out is not included', { amount: money(-onLoan) })
+            : t('Includes {amount} you owe', { amount: money(onLoan) })}
         </AppText>
       )}
       <View className="flex-row gap-3 pt-5">
-        <Button className="flex-1" label="Add expense" onPress={() => router.push('/add')} />
+        <Button className="flex-1" label={t('Add expense')} onPress={() => router.push('/add')} />
         <Button
           className="flex-1"
           variant="secondary"
-          label="Add income"
+          label={t('Add income')}
           onPress={() => router.push({ pathname: '/add', params: { kind: 'income' } })}
         />
       </View>

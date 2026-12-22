@@ -12,6 +12,7 @@ import { Alert, Platform, Pressable, useWindowDimensions, View } from 'react-nat
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { t } from '@/lib/i18n';
 import { takeReceiptPhoto } from '@/lib/receipt-photo';
 import { useTheme } from '@/theme/theme';
 
@@ -23,12 +24,12 @@ const CAMERA_GAP = 12;
 const PADDING = 6;
 const SLOTS = 5;
 
-const tabs: Record<string, { label: string; Icon: typeof House }> = {
-  index: { label: 'Home', Icon: House },
-  analysis: { label: 'Analysis', Icon: ChartPie },
-  budgets: { label: 'Budgets', Icon: Target },
-  profile: { label: 'Profile', Icon: User },
-};
+const tabs = (): Record<string, { label: string; Icon: typeof House }> => ({
+  index: { label: t('Home'), Icon: House },
+  analysis: { label: t('Analysis'), Icon: ChartPie },
+  budgets: { label: t('Budgets'), Icon: Target },
+  profile: { label: t('Profile'), Icon: User },
+});
 
 const bottomGap = (inset: number) => Math.max(inset, 14);
 
@@ -88,7 +89,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarPr
             ]}
           />
           {state.routes.map((route, index) => {
-            const tab = tabs[route.name];
+            const tab = tabs()[route.name];
             if (!tab) return null;
             const focused = state.index === index;
             const onPress = () => {
@@ -103,7 +104,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarPr
                   <View className="flex-1 items-center">
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Add transaction"
+                      accessibilityLabel={t('Add transaction')}
                       onPress={() => {
                         tick();
                         router.push('/add');
@@ -151,8 +152,8 @@ function CameraButton({ right, bottom }: { right: number; bottom: number }) {
       const result = await takeReceiptPhoto();
       if (result.status === 'no-camera') {
         Alert.alert(
-          'No camera access',
-          'Allow Money Tracker to use the camera in your phone settings to take receipt photos.'
+          t('No camera access'),
+          t('Allow Bloceq to use the camera in your phone settings to take receipt photos.')
         );
       } else if (result.status === 'saved') {
         router.push({
@@ -161,7 +162,7 @@ function CameraButton({ right, bottom }: { right: number; bottom: number }) {
         });
       }
     } catch {
-      Alert.alert('Could not take the photo', 'Please try again.');
+      Alert.alert(t('Could not take the photo'), t('Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -170,7 +171,7 @@ function CameraButton({ right, bottom }: { right: number; bottom: number }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Take a receipt photo"
+      accessibilityLabel={t('Take a receipt photo')}
       accessibilityState={{ busy }}
       onPress={takePhoto}
       className="items-center justify-center rounded-full bg-accent active:opacity-80"

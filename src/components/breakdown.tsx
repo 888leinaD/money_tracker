@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import type { TransactionItem } from '@/db/queries';
 import type { Tag } from '@/db/schema';
 import { encodeFilter, type Filter } from '@/lib/filter';
+import { t } from '@/lib/i18n';
 import { countedCents, partsOf } from '@/lib/parts';
 import { rankBy } from '@/lib/stats';
 
@@ -11,11 +12,11 @@ import type { BarRow, Slice } from './charts';
 
 export type BreakdownBy = 'category' | 'tag' | 'place';
 
-export const breakdownTitles: Record<BreakdownBy, string> = {
-  category: 'By category',
-  tag: 'By tag',
-  place: 'Top places',
-};
+export const breakdownTitles = (): Record<BreakdownBy, string> => ({
+  category: t('By category'),
+  tag: t('By tag'),
+  place: t('Top places'),
+});
 
 /** Opens the transaction list with a filter and, optionally, a search. */
 export function openTransactions(filter: Filter, query?: string) {
