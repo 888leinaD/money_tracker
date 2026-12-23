@@ -247,8 +247,9 @@ Lumen Cinema                        -€18.00
 12. **Receipt scanning** on the phone, using the photos. It needs our own build, because Expo Go does not include text recognition.
 13. ✅ **Version 0.10:** work hours, sliding tabs, version number in Settings, filled camera button.
 14. ✅ **Languages:** English, Slovak, Czech, German and Polish, chosen in Settings (or the phone's language). Default categories are named in the language of a new install. "Made by Dafob" under the version.
-15. **Version 1.0** on Daniel's website, once it works well.
-16. **Backup on a server**, last.
+15. ✅ **Version 0.13:** + buttons in Recurring and Tags; Recurring shows a monthly pie and list; a screen per tag with a pie, transactions and edit; loans get notes on payments, Mark as paid back, a reminder on the due day, search by name and a screen per person with totals and history; Bloceq's own date and time pickers.
+16. **Version 1.0** on Daniel's website, once it works well.
+17. **Backup on a server**, last.
 
 ## 12. Open questions
 

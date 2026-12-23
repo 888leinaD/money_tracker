@@ -12,6 +12,7 @@ import { authenticate, canUseAppLock } from '@/lib/app-lock';
 import { confirmDestructive } from '@/lib/confirm';
 import { languageNames, t, type Language } from '@/lib/i18n';
 import { useSettings, type LanguageSetting, type ThemePreference } from '@/lib/settings';
+import { syncLoanReminders } from '@/lib/loan-reminders';
 import { syncWorkReminders } from '@/lib/work-reminders';
 import { useTheme } from '@/theme/theme';
 import { TextLink } from '@/components/section';
@@ -52,6 +53,7 @@ export default function ProfileScreen() {
     if (next === language) return;
     setLanguage(next);
     syncWorkReminders().catch(() => {});
+    syncLoanReminders().catch(() => {});
     // The whole app is redrawn in the new language, which starts it over on Home. Come back here.
     setTimeout(() => router.navigate('/profile'), 0);
   };

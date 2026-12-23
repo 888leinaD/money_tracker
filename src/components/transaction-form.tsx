@@ -14,7 +14,7 @@ import { useDbQuery } from '@/db/use-db-query';
 import { addDays, isToday, shortDate } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import type { Photo } from '@/lib/receipt-photo';
-import { occurrence } from '@/lib/repeat';
+import { everyLabel, occurrence } from '@/lib/repeat';
 import { amountInput, parseAmount, useMoney } from '@/lib/money';
 import { useTheme } from '@/theme/theme';
 
@@ -39,6 +39,8 @@ type Props = {
   initial?: TransactionItem;
   /** A photo just taken with the camera button. */
   initialPhoto?: Photo | null;
+  /** Opened from Recurring: starts with this repeat chosen and Advanced options open. */
+  initialRepeat?: Interval | null;
   /** `repeat` is only offered for a new transaction. */
   onSave: (input: TransactionInput, repeat: Interval | null) => void;
   onDelete?: () => void;
@@ -50,6 +52,7 @@ export function TransactionForm({
   initialKind = 'expense',
   initial,
   initialPhoto = null,
+  initialRepeat = null,
   onSave,
   onDelete,
 }: Props) {
@@ -62,11 +65,11 @@ export function TransactionForm({
   // Null means "the moment it is saved", which is the default for a new transaction.
   const [pickedDate, setPickedDate] = useState<Date | null>(initial?.occurredAt ?? null);
   const [selectedTags, setSelectedTags] = useState<string[]>(initial?.tags ?? []);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(initialRepeat !== null);
   const [items, setItems] = useState<ItemInput[]>(
     () => initial?.items.map(({ name, amountCents, categoryId }) => ({ name, amountCents, categoryId })) ?? []
   );
-  const [repeat, setRepeat] = useState<Interval | null>(null);
+  const [repeat, setRepeat] = useState<Interval | null>(initialRepeat);
   const [photo, setPhoto] = useState<Photo | null>(() =>
     initial?.photoUri ? { id: initial.photoId, uri: initial.photoUri } : initialPhoto
   );
@@ -237,8 +240,10 @@ export function TransactionForm({
                 />
                 {repeat && (
                   <AppText tone="muted" className="text-sm">
-                    Added again on {shortDate(occurrence(date, repeat, 1))}, and every {repeat} after that. Stop it any
-                    time under Recurring in the menu.
+                    {t('Added again on {date}. {every} after that, until you stop it under Recurring in the menu.', {
+                      date: shortDate(occurrence(date, repeat, 1)),
+                      every: everyLabel(repeat),
+                    })}
                   </AppText>
                 )}
               </Section>
@@ -249,12 +254,15 @@ export function TransactionForm({
       {initial?.recurring && (
         <View className="gap-2 rounded-2xl border border-line bg-surface p-4">
           <AppText weight="semi" className="text-base">
-            Repeats every {initial.recurring.interval}
+            {everyLabel(initial.recurring.interval)}
           </AppText>
           <AppText tone="muted" className="text-sm">
-            Changes here apply to this one only. The next one is added on{' '}
-            {shortDate(occurrence(initial.recurring.startsAt, initial.recurring.interval, initial.recurring.count))} for{' '}
-            {money(Math.abs(initial.recurring.amountCents))}.
+            {t('Changes here apply to this one only. The next one is added on {date} for {amount}.', {
+              date: shortDate(
+                occurrence(initial.recurring.startsAt, initial.recurring.interval, initial.recurring.count)
+              ),
+              amount: money(Math.abs(initial.recurring.amountCents)),
+            })}
           </AppText>
           <TextLink label={t('Manage repeats')} onPress={() => router.push('/recurring')} />
         </View>

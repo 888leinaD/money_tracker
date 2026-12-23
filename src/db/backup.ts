@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import Storage from 'expo-sqlite/kv-store';
 
+import { syncLoanReminders } from '@/lib/loan-reminders';
 import { useSettings } from '@/lib/settings';
 import { syncWorkReminders } from '@/lib/work-reminders';
 
@@ -116,4 +117,5 @@ export function restoreBackup(backup: Backup) {
     void useSettings.persist.rehydrate();
   }
   syncWorkReminders().catch(() => {});
+  syncLoanReminders().catch(() => {});
 }

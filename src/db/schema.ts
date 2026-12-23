@@ -241,6 +241,7 @@ export const loanPayments = sqliteTable(
       .references(() => loans.id, { onDelete: 'cascade' }),
     amountCents: integer('amount_cents').notNull(),
     occurredAt: integer('occurred_at', { mode: 'timestamp_ms' }).notNull(),
+    note: text(),
   },
   (t) => [index('loan_payments_loan').on(t.loanId)]
 );

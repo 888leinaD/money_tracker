@@ -20,4 +20,5 @@ export const en: Dictionary = {
     one: '{count} transaction you already have will be skipped.',
     other: '{count} transactions you already have will be skipped.',
   },
+  '{count} loans': { one: '{count} loan', other: '{count} loans' },
 };

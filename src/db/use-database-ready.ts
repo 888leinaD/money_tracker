@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import { db, sqlite } from './client';
 import migrations from './migrations/migrations';
+import { syncLoanReminders } from '@/lib/loan-reminders';
 import { syncWorkReminders } from '@/lib/work-reminders';
 
 import { addDueRecurring } from './recurring';
@@ -27,6 +28,7 @@ function catchUp() {
   fillAutomaticShifts();
   // Reminders are a nicety: a failure there must not stop the app.
   syncWorkReminders().catch(() => {});
+  syncLoanReminders().catch(() => {});
 }
 
 /** Brings the database up to date once per launch. Throws if that fails. */

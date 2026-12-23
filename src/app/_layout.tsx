@@ -28,10 +28,12 @@ export { ErrorBoundary } from 'expo-router';
 void SplashScreen.preventAutoHideAsync();
 setUpNotifications();
 
-/** A reminder carries the screen it is about, e.g. "/work". */
+/** A reminder carries the screen it is about, e.g. "/work" or "/loan/3". */
 function openFromNotification(response: Notifications.NotificationResponse | null) {
   const url = response?.notification.request.content.data?.url;
   if (url === '/work') router.push('/work');
+  const loan = typeof url === 'string' ? /^\/loan\/(\d+)$/.exec(url) : null;
+  if (loan) router.push({ pathname: '/loan/[id]', params: { id: loan[1] } });
 }
 
 export default function RootLayout() {

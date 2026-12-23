@@ -1,5 +1,7 @@
 import { desc, eq } from 'drizzle-orm';
 
+import { fold } from '@/lib/text';
+
 import { db } from './client';
 import { loanPayments, loans, type LoanDirection } from './schema';
 
@@ -52,8 +54,70 @@ export function saveLoan(id: number | null, input: LoanInput) {
 
 export const deleteLoan = (id: number) => void db.delete(loans).where(eq(loans.id, id)).run();
 
-export const addLoanPayment = (loanId: number, amountCents: number, occurredAt: Date) =>
-  void db.insert(loanPayments).values({ loanId, amountCents, occurredAt }).run();
+export type PaymentInput = { amountCents: number; occurredAt: Date; note: string | null };
 
-export const deleteLoanPayment = (id: number) =>
-  void db.delete(loanPayments).where(eq(loanPayments.id, id)).run();
+export const addLoanPayment = (loanId: number, input: PaymentInput) =>
+  void db
+    .insert(loanPayments)
+    .values({ loanId, ...input })
+    .run();
+
+export const updateLoanPayment = (id: number, input: PaymentInput) =>
+  void db.update(loanPayments).set(input).where(eq(loanPayments.id, id)).run();
+
+export const deleteLoanPayment = (id: number) => void db.delete(loanPayments).where(eq(loanPayments.id, id)).run();
+
+/** "Peter", "peter " and "Péter" are one person. */
+export const personKey = (name: string) => fold(name.trim());
+
+/** Totals with one person, from both sides. */
+export type Person = {
+  key: string;
+  /** As written on the newest loan. */
+  name: string;
+  loans: Loan[];
+  lentCents: number;
+  gotBackCents: number;
+  borrowedCents: number;
+  paidBackCents: number;
+  /** Positive: they owe you. Negative: you owe them. */
+  netCents: number;
+  lastAt: Date;
+};
+
+export function groupByPerson(all: Loan[]): Person[] {
+  const people = new Map<string, Person>();
+  // Newest first, so the first loan seen gives the name and the date.
+  for (const loan of all) {
+    const key = personKey(loan.person);
+    let person = people.get(key);
+    if (!person) {
+      person = {
+        key,
+        name: loan.person.trim(),
+        loans: [],
+        lentCents: 0,
+        gotBackCents: 0,
+        borrowedCents: 0,
+        paidBackCents: 0,
+        netCents: 0,
+        lastAt: loan.occurredAt,
+      };
+      people.set(key, person);
+    }
+    person.loans.push(loan);
+    if (loan.direction === 'lent') {
+      person.lentCents += loan.amountCents;
+      person.gotBackCents += loan.paidCents;
+      person.netCents += loan.leftCents;
+    } else {
+      person.borrowedCents += loan.amountCents;
+      person.paidBackCents += loan.paidCents;
+      person.netCents -= loan.leftCents;
+    }
+  }
+  return [...people.values()];
+}
+
+/** Names already used, newest first, for suggestions when typing a name. */
+export const personNames = (all: Loan[]) => groupByPerson(all).map((person) => person.name);

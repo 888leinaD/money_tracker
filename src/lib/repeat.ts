@@ -1,4 +1,13 @@
+import { t } from './i18n';
+
 export type Interval = 'week' | 'month' | 'year';
+
+export const everyLabel = (interval: Interval) =>
+  ({ week: t('Every week'), month: t('Every month'), year: t('Every year') })[interval];
+
+/** What a repeat costs or brings in per month on average: a year has 52 weeks. */
+export const perMonthCents = (cents: number, interval: Interval) =>
+  interval === 'month' ? cents : interval === 'year' ? cents / 12 : (cents * 52) / 12;
 
 /**
  * The n-th date of a repeat, counting from 0. A monthly repeat started on the 31st lands on the

@@ -1,34 +1,44 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Switch } from 'react-native';
+import { Switch, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Chip } from '@/components/chip';
 import { DateTimeButton } from '@/components/date-time-button';
 import { Field } from '@/components/field';
 import { AmountInput, closeForm, FormRow, FormScreen } from '@/components/form-screen';
 import { Section } from '@/components/section';
 import { Segmented } from '@/components/segmented';
-import { deleteLoan, getLoan, saveLoan } from '@/db/loans';
+import { deleteLoan, getLoan, getLoans, personKey, personNames, saveLoan } from '@/db/loans';
+import { useDbQuery } from '@/db/use-db-query';
 import type { LoanDirection } from '@/db/schema';
 import { confirmDestructive } from '@/lib/confirm';
 import { addDays } from '@/lib/dates';
 import { t } from '@/lib/i18n';
+import { allowLoanReminders, syncLoanReminders } from '@/lib/loan-reminders';
 import { amountInput, parseAmount } from '@/lib/money';
+import { fold } from '@/lib/text';
 import { useTheme } from '@/theme/theme';
 
 export default function EditLoanScreen() {
   const { colors } = useTheme();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; person?: string }>();
   const id = params.id ? Number(params.id) : null;
   const [loan] = useState(() => (id === null ? undefined : getLoan(id)));
 
   const [direction, setDirection] = useState<LoanDirection>(loan?.direction ?? 'lent');
   const [amount, setAmount] = useState(loan ? amountInput(loan.amountCents) : '');
-  const [person, setPerson] = useState(loan?.person ?? '');
+  const [person, setPerson] = useState(loan?.person ?? params.person ?? '');
+  const names = useDbQuery(async () => personNames(await getLoans())) ?? [];
   const [occurredAt, setOccurredAt] = useState(loan?.occurredAt ?? new Date());
   const [dueAt, setDueAt] = useState<Date | null>(loan?.dueAt ?? null);
   const [note, setNote] = useState(loan?.note ?? '');
   const cents = parseAmount(amount);
+  // People you had loans with before, matching what is typed so far.
+  const typed = fold(person.trim());
+  const suggestions = names
+    .filter((name) => personKey(name) !== typed && (!typed || fold(name).includes(typed)))
+    .slice(0, 6);
 
   if (id !== null && !loan) return <Redirect href="/lending" />;
 
@@ -47,6 +57,8 @@ export default function EditLoanScreen() {
           dueAt,
           note: note.trim() || null,
         });
+        // A due date is a reason to ask for notifications; without one there is nothing to remind.
+        void (dueAt ? allowLoanReminders() : Promise.resolve(false)).finally(() => syncLoanReminders().catch(() => {}));
         closeForm();
       }}>
       <Segmented
@@ -60,6 +72,13 @@ export default function EditLoanScreen() {
       <AmountInput autoFocus={!loan} value={amount} onChangeText={setAmount} />
       <Section title={direction === 'lent' ? t('Who did you lend to?') : t('Who did you borrow from?')}>
         <Field accessibilityLabel={t('Person')} placeholder={t('Name')} value={person} onChangeText={setPerson} />
+        {suggestions.length > 0 && (
+          <View className="flex-row flex-wrap gap-2">
+            {suggestions.map((name) => (
+              <Chip key={name} label={name} selected={false} onPress={() => setPerson(name)} />
+            ))}
+          </View>
+        )}
       </Section>
       <Section title={t('Dates')}>
         <FormRow label={direction === 'lent' ? t('Lent on') : t('Borrowed on')}>
@@ -94,6 +113,7 @@ export default function EditLoanScreen() {
               action: t('Delete'),
               onConfirm: () => {
                 deleteLoan(id);
+                syncLoanReminders().catch(() => {});
                 router.dismissTo('/lending');
               },
             })
