@@ -663,4 +663,25 @@ export const cs: Dictionary = {
   '{amount} less than you lent': 'O {amount} méně, než jsi půjčil',
   '{amount} more than you borrowed': 'O {amount} více, než sis půjčil',
   '{amount} more than you lent': 'O {amount} více, než jsi půjčil',
+  'Check the amount and the date. Reading a photo can get them wrong.':
+    'Zkontroluj částku a datum, z fotky se mohou přečíst špatně.',
+  'Could not read the receipt': 'Účtenku se nepodařilo přečíst',
+  'Fill it in yourself. The photo stays with the transaction.': 'Vyplň údaje ručně. Fotka zůstane u transakce.',
+  'Filled in from the photo': 'Vyplněno z fotky',
+  'Filled in from the receipt': 'Vyplněno z účtenky',
+  'From the Financial Administration (eKasa), item by item.':
+    'Od slovenské finanční správy (eKasa), položku po položce.',
+  'It has a Slovak eKasa code. Bloceq can get the shop, the total and every item from the Financial Administration (Finančná správa). Only the receipt code is sent, never the photo. You can change this in Profile.':
+    'Má slovenský kód eKasa. Bloceq může od slovenské finanční správy (Finančná správa) získat obchod, částku a všechny položky. Posílá se jen kód účtenky, nikdy fotka. Změnit to můžeš v Profilu.',
+  'Look it up': 'Vyhledat',
+  'Look up Slovak receipts': 'Vyhledávat slovenské účtenky',
+  'Look up this receipt?': 'Vyhledat tuto účtenku?',
+  No: 'Ne',
+  'Reading the receipt…': 'Čtu účtenku…',
+  'Receipts from Slovak shops have an eKasa QR code. Bloceq sends only that code to the Financial Administration and gets back the shop, the total and every item. When it is off, the photo is read on your phone only.':
+    'Účtenky ze slovenských obchodů mají QR kód eKasa. Bloceq pošle slovenské finanční správě jen tento kód a dostane zpět obchod, částku a všechny položky. Když je to vypnuté, fotka se čte jen v tvém telefonu.',
+  'Same as the transaction': 'Stejná jako u transakce',
+  'Same category as the transaction until you pick one.': 'Stejná kategorie jako transakce, dokud nevybereš jinou.',
+  'The amount and time come from the eKasa code on the receipt.': 'Částka a čas jsou z kódu eKasa na účtence.',
+  'You can start filling it in meanwhile.': 'Mezitím můžeš začít vyplňovat.',
 };

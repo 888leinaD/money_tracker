@@ -7,7 +7,7 @@ import { normalizeTag } from '@/lib/text';
 
 import { db } from './client';
 import { getLoans, loanEffect } from './loans';
-import { tags, transactionItems, transactions, transactionTags } from './schema';
+import { categories, type Kind, tags, transactionItems, transactions, transactionTags } from './schema';
 
 const amount = transactions.amountCents;
 
@@ -154,6 +154,22 @@ export function updateTransaction(id: number, { tags: rawTags, items: parts, ...
     linkTags(tx, id, rawTags);
     saveItems(tx, id, parts);
   });
+}
+
+/** The category most used at a place, most recent first on a tie. Fills in the category for the next visit. */
+export function usualCategory(place: string, kind: Kind): number | null {
+  const name = place.trim();
+  if (!name) return null;
+  const row = db
+    .select({ categoryId: transactions.categoryId })
+    .from(transactions)
+    .innerJoin(categories, eq(categories.id, transactions.categoryId))
+    .where(and(sql`${transactions.place} = ${name} collate nocase`, eq(categories.kind, kind)))
+    .groupBy(transactions.categoryId)
+    .orderBy(desc(count()), desc(sql`max(${transactions.occurredAt})`))
+    .limit(1)
+    .get();
+  return row?.categoryId ?? null;
 }
 
 export const deleteTransaction = (id: number) => void db.delete(transactions).where(eq(transactions.id, id)).run();

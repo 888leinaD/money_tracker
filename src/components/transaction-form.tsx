@@ -8,11 +8,12 @@ import { Alert, Pressable, View } from 'react-native';
 import { addFavorite, usePickedFavorite } from '@/db/favorites';
 
 import { getCategories } from '@/db/labels';
-import type { ItemInput, TransactionInput, TransactionItem } from '@/db/queries';
+import { type ItemInput, type TransactionInput, type TransactionItem, usualCategory } from '@/db/queries';
 import type { Interval, Kind } from '@/db/schema';
 import { useDbQuery } from '@/db/use-db-query';
 import { addDays, isToday, shortDate } from '@/lib/dates';
 import { t } from '@/lib/i18n';
+import { forgetReading, useReadings } from '@/lib/read-receipt';
 import type { Photo } from '@/lib/receipt-photo';
 import { everyLabel, occurrence } from '@/lib/repeat';
 import { amountInput, parseAmount, useMoney } from '@/lib/money';
@@ -22,8 +23,9 @@ import { AppText } from './app-text';
 import { Button } from './button';
 import { CategoryPicker } from './category-picker';
 import { DateTimeButton } from './date-time-button';
-import { ItemsEditor } from './items-editor';
+import { ItemsEditor, SAME_CATEGORY } from './items-editor';
 import { ReceiptPhoto } from './receipt-photo';
+import { ReceiptStatus } from './receipt-status';
 import { Field } from './field';
 import { AmountInput, FormRow, FormScreen } from './form-screen';
 import { Section, TextLink } from './section';
@@ -41,6 +43,8 @@ type Props = {
   initialPhoto?: Photo | null;
   /** Opened from Recurring: starts with this repeat chosen and Advanced options open. */
   initialRepeat?: Interval | null;
+  /** The receipt photo being read (see read-receipt). What it finds fills in the empty fields. */
+  readingId?: string;
   /** `repeat` is only offered for a new transaction. */
   onSave: (input: TransactionInput, repeat: Interval | null) => void;
   onDelete?: () => void;
@@ -53,6 +57,7 @@ export function TransactionForm({
   initial,
   initialPhoto = null,
   initialRepeat = null,
+  readingId,
   onSave,
   onDelete,
 }: Props) {
@@ -76,6 +81,28 @@ export function TransactionForm({
   const money = useMoney();
   const categories = useDbQuery(() => getCategories(kind), [kind]) ?? [];
   const categoryName = categories.find((c) => c.id === categoryId)?.name ?? null;
+
+  const reading = useReadings((all) => (readingId ? all[readingId] : undefined));
+  const receipt = reading?.status === 'done' ? reading.receipt : null;
+  const [usedReceipt, setUsedReceipt] = useState<typeof receipt>(null);
+  // Once the receipt is read, it fills in the empty fields. Anything already entered stays.
+  if (receipt && receipt !== usedReceipt) {
+    setUsedReceipt(receipt);
+    const { totalCents, shop, issuedAt, items: bought } = receipt;
+    if (totalCents && !amount) setAmount(amountInput(totalCents));
+    if (shop && !place) setPlace(shop);
+    if (issuedAt && !pickedDate) setPickedDate(issuedAt);
+    // A receipt is money out. Someone who switched to Income meant something else. The category is
+    // the one used most at this shop before.
+    if (kind === 'expense') {
+      const usual = shop && categoryId === null ? usualCategory(shop, kind) : null;
+      if (usual !== null) setCategoryId(usual);
+      if (bought && bought.length > 1 && items.length === 0) {
+        setItems(bought.map(({ name, cents }) => ({ name, amountCents: cents, categoryId: SAME_CATEGORY })));
+      }
+    }
+  }
+  useEffect(() => () => void (readingId && forgetReading(readingId)), [readingId]);
 
   const date = pickedDate ?? new Date();
   const cents = parseAmount(amount);
@@ -132,7 +159,7 @@ export function TransactionForm({
         categoryId,
         occurredAt: pickedDate ?? new Date(),
         tags: selectedTags,
-        items,
+        items: items.map((item) => (item.categoryId === SAME_CATEGORY ? { ...item, categoryId } : item)),
         photoId: photo?.id ?? null,
         photoUri: photo?.uri ?? null,
       },
@@ -162,6 +189,7 @@ export function TransactionForm({
         value={kind}
         onChange={changeKind}
       />
+      {reading && <ReceiptStatus reading={reading} />}
       {!initial && (
         <View className="flex-row items-center justify-between">
           <Pressable
@@ -199,7 +227,14 @@ export function TransactionForm({
         unsaved={selectedTags}
         onToggleUnsaved={toggleTag}
       />
-      <ItemsEditor kind={kind} totalCents={cents} mainCategoryName={categoryName} items={items} onChange={setItems} />
+      <ItemsEditor
+        kind={kind}
+        totalCents={cents}
+        mainCategoryId={categoryId}
+        mainCategoryName={categoryName}
+        items={items}
+        onChange={setItems}
+      />
       <ReceiptPhoto photo={photo} onChange={setPhoto} />
       <Section title={t('Date')}>
         <Stepper

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bloceq",
     "slug": "bloceq",
-    "version": "0.14.0",
+    "version": "0.15.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.moneytracker.app",
-      "versionCode": 14,
+      "versionCode": 15,
       "adaptiveIcon": {
         "backgroundColor": "#E8F1FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -50,6 +50,13 @@
         }
       ],
       "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Bloceq uses the camera to take photos of your receipts.",
+          "recordAudioAndroid": false
+        }
+      ],
       [
         "expo-image-picker",
         {

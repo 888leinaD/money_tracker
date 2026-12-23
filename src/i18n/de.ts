@@ -661,4 +661,28 @@ export const de: Dictionary = {
   '{amount} less than you lent': '{amount} weniger, als du verliehen hast',
   '{amount} more than you borrowed': '{amount} mehr, als du geliehen hast',
   '{amount} more than you lent': '{amount} mehr, als du verliehen hast',
+  'Check the amount and the date. Reading a photo can get them wrong.':
+    'Prüfe Betrag und Datum, beim Lesen eines Fotos sind Fehler möglich.',
+  'Could not read the receipt': 'Der Beleg konnte nicht gelesen werden',
+  'Fill it in yourself. The photo stays with the transaction.':
+    'Trag die Angaben selbst ein. Das Foto bleibt bei der Transaktion.',
+  'Filled in from the photo': 'Aus dem Foto ausgefüllt',
+  'Filled in from the receipt': 'Aus dem Beleg ausgefüllt',
+  'From the Financial Administration (eKasa), item by item.':
+    'Von der slowakischen Finanzverwaltung (eKasa), Position für Position.',
+  'It has a Slovak eKasa code. Bloceq can get the shop, the total and every item from the Financial Administration (Finančná správa). Only the receipt code is sent, never the photo. You can change this in Profile.':
+    'Er hat einen slowakischen eKasa-Code. Bloceq kann Geschäft, Betrag und alle Positionen von der slowakischen Finanzverwaltung (Finančná správa) abrufen. Gesendet wird nur der Belegcode, nie das Foto. Du kannst das im Profil ändern.',
+  'Look it up': 'Nachschlagen',
+  'Look up Slovak receipts': 'Slowakische Belege nachschlagen',
+  'Look up this receipt?': 'Diesen Beleg nachschlagen?',
+  No: 'Nein',
+  'Reading the receipt…': 'Beleg wird gelesen…',
+  'Receipts from Slovak shops have an eKasa QR code. Bloceq sends only that code to the Financial Administration and gets back the shop, the total and every item. When it is off, the photo is read on your phone only.':
+    'Belege aus slowakischen Geschäften haben einen eKasa-QR-Code. Bloceq sendet nur diesen Code an die slowakische Finanzverwaltung und bekommt Geschäft, Betrag und alle Positionen zurück. Ist es aus, wird das Foto nur auf deinem Handy gelesen.',
+  'Same as the transaction': 'Wie die Transaktion',
+  'Same category as the transaction until you pick one.':
+    'Dieselbe Kategorie wie die Transaktion, bis du eine andere wählst.',
+  'The amount and time come from the eKasa code on the receipt.':
+    'Betrag und Uhrzeit stammen aus dem eKasa-Code auf dem Beleg.',
+  'You can start filling it in meanwhile.': 'Du kannst schon mit dem Ausfüllen anfangen.',
 };

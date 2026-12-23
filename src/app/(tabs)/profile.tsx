@@ -47,6 +47,8 @@ export default function ProfileScreen() {
   const setWork = useSettings((s) => s.setWork);
   const appLock = useSettings((s) => s.appLock);
   const setAppLock = useSettings((s) => s.setAppLock);
+  const receiptLookup = useSettings((s) => s.receiptLookup);
+  const setReceiptLookup = useSettings((s) => s.setReceiptLookup);
   const { colors } = useTheme();
 
   const chooseLanguage = (next: LanguageSetting) => {
@@ -157,6 +159,25 @@ export default function ProfileScreen() {
         <AppText tone="muted" className="pt-1 text-sm">
           {t(
             'Asks for your fingerprint, face or phone PIN when you open Bloceq, and when you come back after more than a minute.'
+          )}
+        </AppText>
+      </Card>
+      <Card>
+        <View className="flex-row items-center justify-between gap-3">
+          <AppText weight="semi" className="flex-1 text-lg">
+            {t('Look up Slovak receipts')}
+          </AppText>
+          <Switch
+            accessibilityLabel={t('Look up Slovak receipts')}
+            value={receiptLookup === true}
+            onValueChange={setReceiptLookup}
+            trackColor={{ true: colors.accent, false: colors.raised }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+        <AppText tone="muted" className="pt-1 text-sm">
+          {t(
+            'Receipts from Slovak shops have an eKasa QR code. Bloceq sends only that code to the Financial Administration and gets back the shop, the total and every item. When it is off, the photo is read on your phone only.'
           )}
         </AppText>
       </Card>

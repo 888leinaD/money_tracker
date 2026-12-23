@@ -12,6 +12,7 @@ import { Alert, Animated, Platform, Pressable, useWindowDimensions, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/lib/i18n';
+import { startReading } from '@/lib/read-receipt';
 import { takeReceiptPhoto } from '@/lib/receipt-photo';
 import { useTheme } from '@/theme/theme';
 
@@ -142,7 +143,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, position }: Mate
   );
 }
 
-/** Takes a receipt photo, saves it in the gallery and starts a transaction with it. */
+/** Takes a receipt photo, saves it in the gallery and starts a transaction with it, filled in as it is read. */
 function CameraButton({ right, bottom }: { right: number; bottom: number }) {
   const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
@@ -161,7 +162,11 @@ function CameraButton({ right, bottom }: { right: number; bottom: number }) {
       } else if (result.status === 'saved') {
         router.push({
           pathname: '/add',
-          params: { photoUri: result.photo.uri, ...(result.photo.id ? { photoId: result.photo.id } : {}) },
+          params: {
+            photoUri: result.photo.uri,
+            reading: startReading(result.pages),
+            ...(result.photo.id ? { photoId: result.photo.id } : {}),
+          },
         });
       }
     } catch {

@@ -32,7 +32,7 @@ Status: ✅ built · 🟡 partly built · ⬜ not built
 - Tapping a transaction opens the same form for editing, with Delete at the bottom.
 - Advanced options also holds a free-text note.
 
-**Items: one transaction, several categories** (✅ by hand, receipt scanning later)
+**Items: one transaction, several categories** (✅ by hand, and from Slovak receipts)
 
 One shop visit is one transaction, but the things in it can belong to different categories.
 
@@ -41,7 +41,7 @@ One shop visit is one transaction, but the things in it can belong to different 
 - A transaction can be split into items. Each has a name, an amount and its own category.
 - Whatever the items don't cover stays in the transaction's own category.
 - Analysis and category budgets count each item in its own category. Tags and the place belong to the whole transaction.
-- Later, receipt scanning fills in the items automatically ("unpack transaction").
+- A Slovak eKasa receipt fills in its items by itself (v0.15). They start in the transaction's category until one is picked.
 
 **Recurring** (✅)
 
@@ -56,13 +56,22 @@ One shop visit is one transaction, but the things in it can belong to different 
 - The add form has a **Favourites** button that opens a screen of saved favourites. Tapping one fills in the form; anything can still be changed before saving.
 - **Save as favourite** in the form saves the category, amount, place, note and tags. A favourite without an amount leaves it to type in.
 
-**Receipt photos** (✅, computer vision later)
+**Receipt photos** (✅, read since v0.15)
 
 - A round camera button sits above the bottom bar, on the right. It takes a photo, saves it on the phone in an album named **Bloceq**, and opens a new transaction with the photo attached.
 - The database keeps the photo's gallery id and its address. Removing the photo from a transaction keeps it in the gallery.
 - A transaction's form shows its photo; tapping it opens it full screen. Older transactions can get one with Take a photo.
 - If the gallery can't be used (no permission, or Expo Go on Android), the photo is kept in the app's own storage instead.
-- Later, receipt scanning reads this photo and fills in the items.
+- Since v0.15 the camera button opens the phone's document scanner (Google's on Android), which crops and straightens the receipt. Phones without it get the plain camera.
+
+**Reading receipts** (✅ v0.15)
+
+- The new transaction opens at once and says "Reading the receipt…". What is found fills in only the fields still empty: amount, place, date and time, items. The category is the one used most at that shop before, if any.
+- First the QR code. A Slovak **eKasa** receipt code is looked up at the Financial Administration (Finančná správa): shop, total, date and every item, discounts taken off the right item. Only the receipt code is sent, never the photo. Bloceq asks the first time; the answer can be changed in Profile (Look up Slovak receipts).
+- Receipts printed while the register was offline carry the total and time in the code itself; no lookup needed.
+- Otherwise ML Kit reads the text on the phone and Bloceq picks out the total (the "to pay" line, not subtotals), date and shop. Works for receipts in all five languages. The printed eKasa id is also found in the text, so a QR code that couldn't be read still gets looked up.
+- A note at the top says where the data came from, and asks to check the amount when it was read from a photo.
+- Other countries: Czechia and Poland have no public receipt lookup. German receipts may carry a TSE code with the total and time, but no items or shop; reading it is a possible later addition.
 
 ## 3. Categories
 
@@ -221,11 +230,11 @@ Lumen Cinema                        -€18.00
 
 ## 10. Later
 
-- **Receipt scanning:** photograph a shop receipt and fill in the transaction with computer vision. Reading it on the phone is preferred, so images are not sent to servers.
+- **Receipt scanning:** ✅ v0.15, see Reading receipts. Later: an item → category memory, and the German TSE code.
 - **AI features:** possible, but they would probably not be local, which conflicts with the privacy promise and means uploading many images.
 - **Encryption and app lock:** left out for now so the app runs in Expo Go. *Suggestion:* add both before release.
 - **Backup on a server:** the last thing to build, as Daniel decided on 2026-12-20. CSV export already exists for now.
-- **Remember the place** (typing "Lidl" fills in its usual category): maybe later, Daniel isn't sure yet.
+- **Remember the place** (typing "Lidl" fills in its usual category): maybe later, Daniel isn't sure yet. Receipts already do this since v0.15; typing a place does not.
 - **Ideas from the earlier demo app:** Daniel will add these as he remembers them.
 
 ## 11. Suggested build order
@@ -244,13 +253,14 @@ Lumen Cinema                        -€18.00
 9. ✅ **Backup and restore:** one JSON file with all data and settings, saved and restored from Backup and export (v0.12). Receipt photos stay in the gallery.
 10. ✅ **App lock** with fingerprint, face or the phone PIN, switched on in Settings (v0.12). Asks at launch and after more than a minute away. Database encryption is still to do.
 11. ✅ **Version 0.9:** favourites, goals, currency, month comparison, pie chart on Analysis, CSV import and export, receipt photos, and an Android app file (APK) to install.
-12. **Receipt scanning** on the phone, using the photos. It needs our own build, because Expo Go does not include text recognition.
+12. ✅ **Receipt scanning** (v0.15): eKasa QR lookup first, then ML Kit text recognition on the phone. Needs our own build; in Expo Go only the QR code is read.
 13. ✅ **Version 0.10:** work hours, sliding tabs, version number in Settings, filled camera button.
 14. ✅ **Languages:** English, Slovak, Czech, German and Polish, chosen in Settings (or the phone's language). Default categories are named in the language of a new install. "Made by Dafob" under the version.
 15. ✅ **Version 0.13:** + buttons in Recurring and Tags; Recurring shows a monthly pie and list; a screen per tag with a pie, transactions and edit; loans get notes on payments, Mark as paid back, a reminder on the due day, search by name and a screen per person with totals and history; Bloceq's own date and time pickers.
 16. ✅ **Version 0.14:** tabs and the side menu follow the finger while swiping; loans can have a different amount to get back (e.g. 110 for 100) under Other options; a screen per category with a pie by place, transactions and edit.
-17. **Version 1.0** on Daniel's website, once it works well.
-18. **Backup on a server**, last.
+17. ✅ **Version 0.15:** reading receipts, see item 12 and Reading receipts.
+18. **Version 1.0** on Daniel's website, once it works well.
+19. **Backup on a server**, last.
 
 ## 12. Open questions
 

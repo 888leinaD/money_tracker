@@ -8,10 +8,12 @@ import type { Interval } from '@/db/schema';
 import { t } from '@/lib/i18n';
 
 export default function AddScreen() {
-  const { kind, photoId, photoUri, repeat } = useLocalSearchParams<{
+  const { kind, photoId, photoUri, reading, repeat } = useLocalSearchParams<{
     kind?: string;
     photoId?: string;
     photoUri?: string;
+    /** The receipt photo being read, from startReading. */
+    reading?: string;
     repeat?: Interval;
   }>();
   const initialRepeat = repeat === 'week' || repeat === 'month' || repeat === 'year' ? repeat : null;
@@ -22,6 +24,7 @@ export default function AddScreen() {
       saveLabel={t('Save transaction')}
       initialKind={kind === 'income' ? 'income' : 'expense'}
       initialPhoto={photoUri ? { id: photoId ?? null, uri: photoUri } : null}
+      readingId={reading}
       onSave={(input, repeat) => {
         if (repeat) addRecurring(input, repeat);
         else addTransactions([input]);

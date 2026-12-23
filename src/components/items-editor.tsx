@@ -19,11 +19,15 @@ import { AmountInput } from './form-screen';
 import { Section } from './section';
 import { Sheet } from './sheet';
 
+/** An item read off a receipt goes in the transaction's category until the user picks another. */
+export const SAME_CATEGORY = 0;
+
 type Props = {
   kind: Kind;
   /** The whole transaction, or null while no amount is entered. */
   totalCents: number | null;
-  /** Where the part not covered by items stays. */
+  /** Where the part not covered by items stays, and items with SAME_CATEGORY go. */
+  mainCategoryId: number | null;
   mainCategoryName: string | null;
   items: ItemInput[];
   onChange: (items: ItemInput[]) => void;
@@ -33,7 +37,7 @@ type Props = {
  * Splits one transaction into items, each with its own category: the beer, the chips and the water
  * on one receipt. Whatever the items don't cover stays in the transaction's category.
  */
-export function ItemsEditor({ kind, totalCents, mainCategoryName, items, onChange }: Props) {
+export function ItemsEditor({ kind, totalCents, mainCategoryId, mainCategoryName, items, onChange }: Props) {
   const money = useMoney();
   const { colors } = useTheme();
   const categories = useDbQuery(() => getCategories(kind), [kind]) ?? [];
@@ -51,7 +55,8 @@ export function ItemsEditor({ kind, totalCents, mainCategoryName, items, onChang
       ) : (
         <View className="rounded-2xl border border-line bg-surface px-4">
           {items.map((item, index) => {
-            const category = categories.find((c) => c.id === item.categoryId);
+            const categoryId = item.categoryId === SAME_CATEGORY ? mainCategoryId : item.categoryId;
+            const category = categories.find((c) => c.id === categoryId);
             return (
               <Pressable
                 key={index}
@@ -65,7 +70,7 @@ export function ItemsEditor({ kind, totalCents, mainCategoryName, items, onChang
                     {item.name}
                   </AppText>
                   <AppText tone="muted" numberOfLines={1} className="text-sm">
-                    {category?.name}
+                    {category?.name ?? t('Same as the transaction')}
                   </AppText>
                 </View>
                 <AppText weight="semi" className="text-base">
@@ -161,6 +166,11 @@ function ItemForm({ kind, initial, onSave, onDelete }: FormProps) {
             selectedIds={categoryId === null ? [] : [categoryId]}
             onToggle={setCategoryId}
           />
+          {categoryId === SAME_CATEGORY && (
+            <AppText tone="muted" className="text-sm">
+              {t('Same category as the transaction until you pick one.')}
+            </AppText>
+          )}
         </View>
       </ScrollView>
       <View className="gap-3 px-5 pt-3">

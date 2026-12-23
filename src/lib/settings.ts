@@ -46,6 +46,11 @@ type Settings = {
   work: WorkSettings;
   /** Ask for fingerprint, face or the phone's PIN when the app opens. */
   appLock: boolean;
+  /**
+   * Look up Slovak eKasa receipts at the Financial Administration by the code in their QR code.
+   * Null until the user is first asked, which happens the first time a receipt has such a code.
+   */
+  receiptLookup: boolean | null;
   /** Only read once, to turn it into the default budget. See moveOldBudget. */
   monthlyBudgetCents: number | null;
   setTheme: (theme: ThemePreference) => void;
@@ -53,6 +58,7 @@ type Settings = {
   setLanguage: (language: LanguageSetting) => void;
   setWork: (changes: Partial<WorkSettings>) => void;
   setAppLock: (on: boolean) => void;
+  setReceiptLookup: (on: boolean) => void;
   setMonthlyBudget: (cents: number | null) => void;
 };
 
@@ -71,6 +77,8 @@ export const useSettings = create<Settings>()(
       setWork: (changes) => set((state) => ({ work: { ...state.work, ...changes } })),
       appLock: false,
       setAppLock: (appLock) => set({ appLock }),
+      receiptLookup: null,
+      setReceiptLookup: (receiptLookup) => set({ receiptLookup }),
       setMonthlyBudget: (monthlyBudgetCents) => set({ monthlyBudgetCents }),
     }),
     {

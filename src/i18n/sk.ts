@@ -664,4 +664,24 @@ export const sk: Dictionary = {
   '{amount} less than you lent': 'O {amount} menej, než si požičal',
   '{amount} more than you borrowed': 'O {amount} viac, než si si požičal',
   '{amount} more than you lent': 'O {amount} viac, než si požičal',
+  'Check the amount and the date. Reading a photo can get them wrong.':
+    'Skontroluj sumu a dátum, z fotky sa môžu prečítať zle.',
+  'Could not read the receipt': 'Bloček sa nepodarilo prečítať',
+  'Fill it in yourself. The photo stays with the transaction.': 'Vyplň údaje ručne. Fotka zostane pri transakcii.',
+  'Filled in from the photo': 'Vyplnené z fotky',
+  'Filled in from the receipt': 'Vyplnené z bločku',
+  'From the Financial Administration (eKasa), item by item.': 'Z Finančnej správy (eKasa), položku po položke.',
+  'It has a Slovak eKasa code. Bloceq can get the shop, the total and every item from the Financial Administration (Finančná správa). Only the receipt code is sent, never the photo. You can change this in Profile.':
+    'Má slovenský kód eKasa. Bloceq môže z Finančnej správy získať obchod, sumu a všetky položky. Posiela sa len kód bločku, nikdy fotka. Zmeniť to môžeš v Profile.',
+  'Look it up': 'Vyhľadať',
+  'Look up Slovak receipts': 'Vyhľadávať slovenské bločky',
+  'Look up this receipt?': 'Vyhľadať tento bloček?',
+  No: 'Nie',
+  'Reading the receipt…': 'Čítam bloček…',
+  'Receipts from Slovak shops have an eKasa QR code. Bloceq sends only that code to the Financial Administration and gets back the shop, the total and every item. When it is off, the photo is read on your phone only.':
+    'Bločky zo slovenských obchodov majú QR kód eKasa. Bloceq pošle Finančnej správe len tento kód a dostane späť obchod, sumu a všetky položky. Keď je to vypnuté, fotka sa číta len v tvojom telefóne.',
+  'Same as the transaction': 'Rovnaká ako transakcia',
+  'Same category as the transaction until you pick one.': 'Rovnaká kategória ako transakcia, kým nevyberieš inú.',
+  'The amount and time come from the eKasa code on the receipt.': 'Suma a čas sú z kódu eKasa na bločku.',
+  'You can start filling it in meanwhile.': 'Medzitým môžeš začať vypĺňať.',
 };
