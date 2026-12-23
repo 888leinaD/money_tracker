@@ -165,7 +165,7 @@ function LoanCard({ loan }: { loan: Loan }) {
           </AppText>
         </View>
         <AppText weight="semi" className="text-base">
-          {money(loan.leftCents > 0 ? loan.leftCents : loan.amountCents)}
+          {money(loan.leftCents > 0 ? loan.leftCents : loan.backCents)}
         </AppText>
       </View>
     </PressableCard>

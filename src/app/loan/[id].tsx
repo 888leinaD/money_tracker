@@ -59,16 +59,16 @@ export default function LoanScreen() {
           {loan.leftCents === 0 ? t('Paid back') : lent ? t('Still owed to you') : t('You still owe')}
         </AppText>
         <AppText weight="strong" adjustsFontSizeToFit numberOfLines={1} className="pb-4 pt-1 text-4xl">
-          {money(loan.leftCents === 0 ? loan.amountCents : loan.leftCents)}
+          {money(loan.leftCents === 0 ? loan.backCents : loan.leftCents)}
         </AppText>
         <View className="h-3 overflow-hidden rounded-full bg-raised">
           <View
             className="h-full rounded-full bg-positive"
-            style={{ width: `${Math.min(loan.paidCents / loan.amountCents, 1) * 100}%` }}
+            style={{ width: `${Math.min(loan.paidCents / loan.backCents, 1) * 100}%` }}
           />
         </View>
         <AppText tone="muted" className="pt-3 text-sm">
-          {t('{paid} of {total} paid back', { paid: money(loan.paidCents), total: money(loan.amountCents) })}
+          {t('{paid} of {total} paid back', { paid: money(loan.paidCents), total: money(loan.backCents) })}
         </AppText>
         {loan.leftCents > 0 && (
           <View className="gap-3 pt-5">
@@ -79,6 +79,13 @@ export default function LoanScreen() {
       </Card>
       <Card>
         <Detail label={lent ? t('You lent') : t('You borrowed')} value={money(loan.amountCents)} />
+        {loan.repayCents !== null && (
+          <Detail
+            label={lent ? t('To get back') : t('To pay back')}
+            value={money(loan.repayCents)}
+            extra={money(loan.repayCents - loan.amountCents, { sign: true })}
+          />
+        )}
         <Detail label={lent ? t('Lent on') : t('Borrowed on')} value={shortDate(loan.occurredAt)} />
         {loan.dueAt && (
           <Detail

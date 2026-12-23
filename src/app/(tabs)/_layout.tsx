@@ -1,46 +1,35 @@
-import { Tabs } from 'expo-router';
-import type { BottomTabNavigationOptions } from 'expo-router/js-tabs';
-import { Dimensions, Easing } from 'react-native';
+import { TopTabs } from 'expo-router/js-top-tabs';
+import { useWindowDimensions } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { FloatingTabBar } from '@/components/floating-tab-bar';
 import { useTheme } from '@/theme/theme';
 
-/** The next tab slides in from the right and the previous one from the left, like turning pages. */
-const slide: NonNullable<BottomTabNavigationOptions['sceneStyleInterpolator']> = ({ current }) => {
-  const width = Dimensions.get('window').width;
-  return {
-    sceneStyle: {
-      transform: [
-        { translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-width, 0, width] }) },
-      ],
-    },
-  };
-};
-
+/**
+ * The tabs sit side by side like pages: swiping moves them with the finger, and letting go
+ * finishes the turn. Tapping a tab in the bar turns to it.
+ */
 export default function TabsLayout() {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
+  const { width } = useWindowDimensions();
   return (
-    <Tabs
+    <TopTabs
       tabBar={(props) => <FloatingTabBar {...props} />}
+      tabBarPosition="bottom"
+      initialLayout={{ width }}
+      overScrollMode="never"
+      style={{ backgroundColor: colors.bg }}
       screenOptions={{
-        headerShown: false,
         sceneStyle: { backgroundColor: colors.bg },
-        ...(reduceMotion
-          ? { animation: 'fade' }
-          : {
-              sceneStyleInterpolator: slide,
-              transitionSpec: {
-                animation: 'timing',
-                config: { duration: 260, easing: Easing.out(Easing.cubic) },
-              },
-            }),
+        animationEnabled: !reduceMotion,
+        // The tabs next to the one shown must be drawn already, so they can slide in with the finger.
+        lazy: false,
       }}>
-      <Tabs.Screen name="index" />
-      <Tabs.Screen name="analysis" />
-      <Tabs.Screen name="budgets" />
-      <Tabs.Screen name="profile" />
-    </Tabs>
+      <TopTabs.Screen name="index" />
+      <TopTabs.Screen name="analysis" />
+      <TopTabs.Screen name="budgets" />
+      <TopTabs.Screen name="profile" />
+    </TopTabs>
   );
 }

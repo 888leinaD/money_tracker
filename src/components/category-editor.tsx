@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { saveCategory } from '@/db/labels';
+import { budgetsOnlyTracking, deleteCategory, saveCategory } from '@/db/labels';
 import type { Category, Kind } from '@/db/schema';
 import { cn } from '@/lib/cn';
+import { confirmDestructive } from '@/lib/confirm';
 import { t } from '@/lib/i18n';
 import { useTheme } from '@/theme/theme';
 
@@ -21,6 +22,24 @@ type Props = {
   onSaved: (id: number) => void;
   onDelete?: () => void;
 };
+
+/** Asks first; its transactions move to Other. */
+export function confirmDeleteCategory(category: Category, onDeleted: () => void) {
+  const lost = budgetsOnlyTracking({ categoryId: category.id }).map((budget) => budget.name);
+  confirmDestructive({
+    title: t('Delete {name}?', { name: category.name }),
+    message:
+      t('Its transactions move to Other.') +
+      (lost.length > 0
+        ? ' ' + t('These budgets track only this category and are deleted too: {names}.', { names: lost.join(', ') })
+        : ''),
+    action: t('Delete'),
+    onConfirm: () => {
+      deleteCategory(category);
+      onDeleted();
+    },
+  });
+}
 
 /** Content of a sheet for creating or changing a category. */
 export function CategoryEditor({ kind, initial, initialName = '', onSaved, onDelete }: Props) {

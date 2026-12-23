@@ -57,6 +57,13 @@
       "when": 1797951256394,
       "tag": "0007_loan_payment_note",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798037507316,
+      "tag": "0008_loan_repay_amount",
+      "breakpoints": true
     }
   ]
 }

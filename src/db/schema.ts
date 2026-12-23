@@ -227,6 +227,8 @@ export const loans = sqliteTable('loans', {
   direction: text({ enum: ['lent', 'borrowed'] }).notNull(),
   person: text().notNull(),
   amountCents: integer('amount_cents').notNull(),
+  /** What should come back, when it is not the same as what was lent, e.g. 110 for 100. */
+  repayCents: integer('repay_cents'),
   occurredAt: integer('occurred_at', { mode: 'timestamp_ms' }).notNull(),
   dueAt: integer('due_at', { mode: 'timestamp_ms' }),
   note: text(),

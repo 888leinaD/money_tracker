@@ -1,15 +1,14 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import type { MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 import Camera from 'lucide-react-native/icons/camera';
 import ChartPie from 'lucide-react-native/icons/chart-pie';
 import House from 'lucide-react-native/icons/house';
 import Plus from 'lucide-react-native/icons/plus';
 import Target from 'lucide-react-native/icons/target';
 import User from 'lucide-react-native/icons/user';
-import { Fragment, useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Fragment, useState } from 'react';
+import { Alert, Animated, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/lib/i18n';
@@ -42,23 +41,27 @@ const tick = () => {
   if (Platform.OS !== 'web') void Haptics.selectionAsync();
 };
 
-export function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
+// The add button sits in the middle slot, so later tabs move over by one.
+const slotOf = (index: number) => (index < 2 ? index : index + 1);
+
+export function FloatingTabBar({ state, emitter, navigateToTab, position }: MaterialTopTabBarProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
-  const reduceMotion = useReducedMotion();
 
   const barWidth = Math.min(window.width - 32, 440);
   const slotWidth = (barWidth - PADDING * 2 - 2) / SLOTS;
-  // The add button sits in the middle slot, so later tabs move over by one.
-  const slot = state.index < 2 ? state.index : state.index + 1;
 
-  const x = useSharedValue(slot * slotWidth);
-  useEffect(() => {
-    const target = slot * slotWidth;
-    x.value = reduceMotion ? target : withSpring(target, { damping: 22, stiffness: 240 });
-  }, [slot, slotWidth, reduceMotion, x]);
-  const highlight = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  // The highlight follows the pages as they are swiped, not only once a tab is chosen.
+  const indexes = state.routes.map((_, index) => index);
+  const highlightX =
+    indexes.length > 1
+      ? position.interpolate({
+          inputRange: indexes,
+          outputRange: indexes.map((index) => slotOf(index) * slotWidth),
+          extrapolate: 'clamp',
+        })
+      : 0;
 
   return (
     <>
@@ -85,7 +88,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab }: BottomTabBarPr
                 borderRadius: 999,
                 backgroundColor: `${colors.accent}24`,
               },
-              highlight,
+              { transform: [{ translateX: highlightX }] },
             ]}
           />
           {state.routes.map((route, index) => {

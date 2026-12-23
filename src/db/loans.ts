@@ -7,9 +7,13 @@ import { loanPayments, loans, type LoanDirection } from './schema';
 
 const withPayments = { payments: { orderBy: [desc(loanPayments.occurredAt)] } };
 
-const withTotals = <T extends { amountCents: number; payments: { amountCents: number }[] }>(loan: T) => {
+const withTotals = <T extends { amountCents: number; repayCents: number | null; payments: { amountCents: number }[] }>(
+  loan: T
+) => {
   const paidCents = loan.payments.reduce((sum, payment) => sum + payment.amountCents, 0);
-  return { ...loan, paidCents, leftCents: Math.max(0, loan.amountCents - paidCents) };
+  // What has to come back: the amount lent, unless more (or less) was agreed.
+  const backCents = loan.repayCents ?? loan.amountCents;
+  return { ...loan, paidCents, backCents, leftCents: Math.max(0, backCents - paidCents) };
 };
 
 export async function getLoans() {
@@ -42,6 +46,7 @@ export type LoanInput = {
   direction: LoanDirection;
   person: string;
   amountCents: number;
+  repayCents: number | null;
   occurredAt: Date;
   dueAt: Date | null;
   note: string | null;

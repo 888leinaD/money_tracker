@@ -171,7 +171,6 @@ export const sk: Dictionary = {
   'Edit loan': 'Upraviť pôžičku',
   'Edit these hours': 'Upraviť tieto hodiny',
   'Edit transaction': 'Upraviť transakciu',
-  'Edit {name}': 'Upraviť {name}',
   End: 'Koniec',
   ended: 'skončil',
   'ends in {days}': 'končí o {days}',
@@ -649,4 +648,20 @@ export const sk: Dictionary = {
   'e.g. vacation': 'napr. dovolenka',
   '{amount} a month': '{amount} mesačne',
   '{count} loans': { one: '{count} pôžička', few: '{count} pôžičky', other: '{count} pôžičiek' },
+  'By place': 'Podľa miesta',
+  'Check the amount to give back': 'Skontroluj sumu na vrátenie',
+  'No place': 'Bez miesta',
+  'None of these have a place yet. Add one when you enter a transaction to see where the money goes.':
+    'Žiadna z nich zatiaľ nemá miesto. Pridaj ho pri zadávaní transakcie a uvidíš, kam idú peniaze.',
+  'Only if it is not the same amount, for example 110 back for 100. Leave empty otherwise.':
+    'Len ak to nie je rovnaká suma, napríklad 110 späť za 100. Inak nechaj prázdne.',
+  'Other options': 'Ďalšie možnosti',
+  'Other places': 'Ostatné miesta',
+  'Shows where the money in this category went': 'Zobrazí, kam išli peniaze v tejto kategórii',
+  'To get back': 'Dostať späť',
+  'To pay back': 'Vrátiť',
+  '{amount} less than you borrowed': 'O {amount} menej, než si si požičal',
+  '{amount} less than you lent': 'O {amount} menej, než si požičal',
+  '{amount} more than you borrowed': 'O {amount} viac, než si si požičal',
+  '{amount} more than you lent': 'O {amount} viac, než si požičal',
 };

@@ -171,7 +171,6 @@ export const cs: Dictionary = {
   'Edit loan': 'Upravit půjčku',
   'Edit these hours': 'Upravit tyto hodiny',
   'Edit transaction': 'Upravit transakci',
-  'Edit {name}': 'Upravit {name}',
   End: 'Konec',
   ended: 'skončil',
   'ends in {days}': 'končí za {days}',
@@ -648,4 +647,20 @@ export const cs: Dictionary = {
   'e.g. vacation': 'např. dovolená',
   '{amount} a month': '{amount} měsíčně',
   '{count} loans': { one: '{count} půjčka', few: '{count} půjčky', other: '{count} půjček' },
+  'By place': 'Podle místa',
+  'Check the amount to give back': 'Zkontroluj částku k vrácení',
+  'No place': 'Bez místa',
+  'None of these have a place yet. Add one when you enter a transaction to see where the money goes.':
+    'Žádná z nich zatím nemá místo. Přidej ho při zadávání transakce a uvidíš, kam jdou peníze.',
+  'Only if it is not the same amount, for example 110 back for 100. Leave empty otherwise.':
+    'Jen pokud to není stejná částka, například 110 zpět za 100. Jinak nech prázdné.',
+  'Other options': 'Další možnosti',
+  'Other places': 'Ostatní místa',
+  'Shows where the money in this category went': 'Zobrazí, kam šly peníze v této kategorii',
+  'To get back': 'Dostat zpět',
+  'To pay back': 'Vrátit',
+  '{amount} less than you borrowed': 'O {amount} méně, než sis půjčil',
+  '{amount} less than you lent': 'O {amount} méně, než jsi půjčil',
+  '{amount} more than you borrowed': 'O {amount} více, než sis půjčil',
+  '{amount} more than you lent': 'O {amount} více, než jsi půjčil',
 };

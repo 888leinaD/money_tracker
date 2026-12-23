@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bloceq",
     "slug": "bloceq",
-    "version": "0.13.0",
+    "version": "0.14.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
     },
     "android": {
       "package": "com.moneytracker.app",
-      "versionCode": 13,
+      "versionCode": 14,
       "adaptiveIcon": {
         "backgroundColor": "#E8F1FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -248,8 +248,9 @@ Lumen Cinema                        -€18.00
 13. ✅ **Version 0.10:** work hours, sliding tabs, version number in Settings, filled camera button.
 14. ✅ **Languages:** English, Slovak, Czech, German and Polish, chosen in Settings (or the phone's language). Default categories are named in the language of a new install. "Made by Dafob" under the version.
 15. ✅ **Version 0.13:** + buttons in Recurring and Tags; Recurring shows a monthly pie and list; a screen per tag with a pie, transactions and edit; loans get notes on payments, Mark as paid back, a reminder on the due day, search by name and a screen per person with totals and history; Bloceq's own date and time pickers.
-16. **Version 1.0** on Daniel's website, once it works well.
-17. **Backup on a server**, last.
+16. ✅ **Version 0.14:** tabs and the side menu follow the finger while swiping; loans can have a different amount to get back (e.g. 110 for 100) under Other options; a screen per category with a pie by place, transactions and edit.
+17. **Version 1.0** on Daniel's website, once it works well.
+18. **Backup on a server**, last.
 
 ## 12. Open questions
 

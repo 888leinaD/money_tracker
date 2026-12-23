@@ -112,6 +112,7 @@ export function addSampleData() {
     direction: 'lent',
     person: 'Sam',
     amountCents: 5000,
+    repayCents: null,
     occurredAt: daysAgo(4),
     dueAt: daysAgo(-10),
     note: 'Concert ticket',

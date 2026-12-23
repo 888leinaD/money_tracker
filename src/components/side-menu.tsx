@@ -11,14 +11,14 @@ import Settings from 'lucide-react-native/icons/settings';
 import Shapes from 'lucide-react-native/icons/shapes';
 import Tag from 'lucide-react-native/icons/tag';
 import { useEffect } from 'react';
-import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
-import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
-import { useSideMenu } from '@/lib/side-menu-store';
+import { menuProgress, menuWidth, moveMenu, openMenu, settleMenu, useSideMenu } from '@/lib/side-menu-store';
 import { useTheme } from '@/theme/theme';
 
 import { AppText } from './app-text';
@@ -67,122 +67,140 @@ const items = (): { label: string; detail: string; Icon: LucideIcon; href: Href 
 ];
 
 export function MenuButton() {
-  const setOpen = useSideMenu((s) => s.setOpen);
-  return <IconButton label={t('Menu')} Icon={Menu} onPress={() => setOpen(true)} />;
+  const reduceMotion = useReducedMotion();
+  return <IconButton label={t('Menu')} Icon={Menu} onPress={() => openMenu(true, reduceMotion)} />;
 }
 
-/** Drawn once, near the root. Opened by the menu button or by swiping right on Home. */
+/**
+ * Swiping right on Home pulls the menu out as far as the finger goes; letting go finishes the
+ * movement either way. Only rightward swipes: leftward ones belong to the tabs.
+ */
+export function useMenuPull(enabled: boolean) {
+  const width = menuWidth(useWindowDimensions().width);
+  const reduceMotion = useReducedMotion();
+  return usePanGesture({
+    enabled,
+    activeOffsetX: [-10000, PULL_START],
+    failOffsetX: [-12, 10000],
+    failOffsetY: [-16, 16],
+    onUpdate: (event) => {
+      'worklet';
+      menuProgress.value = Math.min(Math.max((event.translationX - PULL_START) / width, 0), 1);
+    },
+    onDeactivate: (event) => {
+      'worklet';
+      moveMenu(settleMenu(event.velocityX), reduceMotion);
+    },
+  });
+}
+
+/** How far a finger moves before the pull starts, so a slightly sideways scroll doesn't open it. */
+const PULL_START = 16;
+
+/**
+ * Drawn once, above everything, near the root. Rolls out from the left and holds everything
+ * that is not in the bottom bar. When closed it lets every touch through and is hidden from
+ * screen readers.
+ */
 export function SideMenuHost() {
-  const { open, setOpen } = useSideMenu();
-  return open ? <SideMenu onClosed={() => setOpen(false)} /> : null;
-}
-
-/** Rolls out from the left and holds everything that is not in the bottom bar. */
-function SideMenu({ onClosed }: { onClosed: () => void }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const width = Math.min(useWindowDimensions().width * 0.8, 340);
+  const open = useSideMenu((s) => s.open);
+  const width = menuWidth(useWindowDimensions().width);
   // Work hours is only listed once it is turned on in Settings.
   const workEnabled = useSettings((s) => s.work.enabled);
-  const duration = reduceMotion ? 0 : 220;
-  const progress = useSharedValue(0);
 
   useEffect(() => {
-    progress.set(withTiming(1, { duration }));
-  }, [duration, progress]);
+    if (!open) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      openMenu(false, reduceMotion);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [open, reduceMotion]);
 
   const close = (href?: Href) => {
-    progress.set(withTiming(0, { duration }));
-    setTimeout(() => {
-      onClosed();
-      if (href) router.navigate(href);
-    }, duration);
+    openMenu(false, reduceMotion);
+    // The menu slides away over the new screen.
+    if (href) router.navigate(href);
   };
 
-  // Swiping left closes it again.
-  const swipe = usePanGesture({
-    runOnJS: true,
-    activeOffsetX: [-20, 20],
+  // Dragging it back follows the finger too, in both directions until let go.
+  const drag = usePanGesture({
+    enabled: open,
+    activeOffsetX: [-12, 12],
     failOffsetY: [-16, 16],
+    onUpdate: (event) => {
+      'worklet';
+      menuProgress.value = Math.min(Math.max(1 + event.translationX / width, 0), 1);
+    },
     onDeactivate: (event) => {
-      if (!event.canceled && (event.translationX < -60 || event.velocityX < -600)) close();
+      'worklet';
+      moveMenu(settleMenu(event.velocityX), reduceMotion);
     },
   });
 
-  const backdrop = useAnimatedStyle(() => ({ opacity: progress.value }));
-  const panel = useAnimatedStyle(() => ({
-    transform: [{ translateX: (progress.value - 1) * width }],
-  }));
+  const backdrop = useAnimatedStyle(() => ({ opacity: menuProgress.value }));
+  // A little further than its width, so the shadow is gone too when closed.
+  const panel = useAnimatedStyle(() => ({ transform: [{ translateX: (menuProgress.value - 1) * (width + 32) }] }));
 
   return (
-    <Modal
-      visible
-      transparent
-      animationType="none"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={() => close()}>
-      <GestureHandlerRootView style={{ flex: 1 }}>
-        <View style={[{ flex: 1 }, theme.vars]}>
-          <Animated.View
-            style={[
-              {
-                position: 'absolute',
-                inset: 0,
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
-              },
-              backdrop,
-            ]}>
-            <Pressable accessibilityLabel={t('Close menu')} onPress={() => close()} style={{ flex: 1 }} />
-          </Animated.View>
-          <GestureDetector gesture={swipe}>
-            <Animated.View
-              style={[
-                {
-                  width,
-                  flex: 1,
-                  backgroundColor: theme.colors.surface,
-                  borderTopRightRadius: 28,
-                  borderBottomRightRadius: 28,
-                },
-                panel,
-              ]}>
-              <ScrollView
-                contentContainerStyle={{
-                  paddingTop: insets.top + 24,
-                  paddingBottom: insets.bottom + 24,
-                }}>
-                <AppText weight="strong" accessibilityRole="header" className="px-6 pb-4 text-2xl">
-                  Bloceq
-                </AppText>
-                {items()
-                  .filter((item) => item.href !== '/work' || workEnabled)
-                  .map(({ label, detail, Icon, href }) => (
-                    <Pressable
-                      key={label}
-                      accessibilityRole="button"
-                      accessibilityLabel={label}
-                      onPress={() => close(href)}
-                      className="mx-3 flex-row items-center gap-4 rounded-2xl px-3 py-3 active:bg-raised">
-                      <View className="h-11 w-11 items-center justify-center rounded-xl bg-raised">
-                        <Icon color={theme.colors.accent} size={20} />
-                      </View>
-                      <View className="flex-1">
-                        <AppText weight="semi" className="text-base">
-                          {label}
-                        </AppText>
-                        <AppText tone="muted" className="text-sm">
-                          {detail}
-                        </AppText>
-                      </View>
-                    </Pressable>
-                  ))}
-              </ScrollView>
-            </Animated.View>
-          </GestureDetector>
-        </View>
-      </GestureHandlerRootView>
-    </Modal>
+    <GestureDetector gesture={drag}>
+      <View
+        style={StyleSheet.absoluteFill}
+        pointerEvents={open ? 'auto' : 'none'}
+        accessibilityViewIsModal={open}
+        accessibilityElementsHidden={!open}
+        importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0, 0, 0, 0.5)' }, backdrop]}>
+          <Pressable accessibilityLabel={t('Close menu')} onPress={() => close()} style={{ flex: 1 }} />
+        </Animated.View>
+        <Animated.View
+          style={[
+            {
+              width,
+              flex: 1,
+              backgroundColor: theme.colors.surface,
+              borderTopRightRadius: 28,
+              borderBottomRightRadius: 28,
+              boxShadow: '8px 0px 28px rgba(0, 0, 0, 0.25)',
+            },
+            panel,
+          ]}>
+          <ScrollView
+            contentContainerStyle={{
+              paddingTop: insets.top + 24,
+              paddingBottom: insets.bottom + 24,
+            }}>
+            <AppText weight="strong" accessibilityRole="header" className="px-6 pb-4 text-2xl">
+              Bloceq
+            </AppText>
+            {items()
+              .filter((item) => item.href !== '/work' || workEnabled)
+              .map(({ label, detail, Icon, href }) => (
+                <Pressable
+                  key={label}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  onPress={() => close(href)}
+                  className="mx-3 flex-row items-center gap-4 rounded-2xl px-3 py-3 active:bg-raised">
+                  <View className="h-11 w-11 items-center justify-center rounded-xl bg-raised">
+                    <Icon color={theme.colors.accent} size={20} />
+                  </View>
+                  <View className="flex-1">
+                    <AppText weight="semi" className="text-base">
+                      {label}
+                    </AppText>
+                    <AppText tone="muted" className="text-sm">
+                      {detail}
+                    </AppText>
+                  </View>
+                </Pressable>
+              ))}
+          </ScrollView>
+        </Animated.View>
+      </View>
+    </GestureDetector>
   );
 }

@@ -166,7 +166,6 @@ export const de: Dictionary = {
   'Edit loan': 'Leihe bearbeiten',
   'Edit these hours': 'Diese Stunden bearbeiten',
   'Edit transaction': 'Transaktion bearbeiten',
-  'Edit {name}': '{name} bearbeiten',
   End: 'Ende',
   ended: 'beendet',
   'ends in {days}': 'endet: noch {days}',
@@ -646,4 +645,20 @@ export const de: Dictionary = {
   'e.g. vacation': 'z. B. urlaub',
   '{amount} a month': '{amount} im Monat',
   '{count} loans': { one: '{count} Leihe', other: '{count} Leihen' },
+  'By place': 'Nach Ort',
+  'Check the amount to give back': 'Prüfe den Rückzahlungsbetrag',
+  'No place': 'Ohne Ort',
+  'None of these have a place yet. Add one when you enter a transaction to see where the money goes.':
+    'Keine davon hat bisher einen Ort. Gib beim Eintragen einen an, dann siehst du, wohin das Geld geht.',
+  'Only if it is not the same amount, for example 110 back for 100. Leave empty otherwise.':
+    'Nur wenn es nicht derselbe Betrag ist, zum Beispiel 110 zurück für 100. Sonst leer lassen.',
+  'Other options': 'Weitere Optionen',
+  'Other places': 'Andere Orte',
+  'Shows where the money in this category went': 'Zeigt, wohin das Geld in dieser Kategorie ging',
+  'To get back': 'Zurückzubekommen',
+  'To pay back': 'Zurückzuzahlen',
+  '{amount} less than you borrowed': '{amount} weniger, als du geliehen hast',
+  '{amount} less than you lent': '{amount} weniger, als du verliehen hast',
+  '{amount} more than you borrowed': '{amount} mehr, als du geliehen hast',
+  '{amount} more than you lent': '{amount} mehr, als du verliehen hast',
 };

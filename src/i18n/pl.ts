@@ -171,7 +171,6 @@ export const pl: Dictionary = {
   'Edit loan': 'Edytuj pożyczkę',
   'Edit these hours': 'Edytuj te godziny',
   'Edit transaction': 'Edytuj transakcję',
-  'Edit {name}': 'Edytuj {name}',
   End: 'Koniec',
   ended: 'zakończony',
   'ends in {days}': 'kończy się za {days}',
@@ -653,4 +652,20 @@ export const pl: Dictionary = {
   'e.g. vacation': 'np. wakacje',
   '{amount} a month': '{amount} miesięcznie',
   '{count} loans': { one: '{count} pożyczka', few: '{count} pożyczki', many: '{count} pożyczek' },
+  'By place': 'Według miejsca',
+  'Check the amount to give back': 'Sprawdź kwotę do zwrotu',
+  'No place': 'Bez miejsca',
+  'None of these have a place yet. Add one when you enter a transaction to see where the money goes.':
+    'Żadna z nich nie ma jeszcze miejsca. Dodaj je przy wpisywaniu transakcji, a zobaczysz, gdzie idą pieniądze.',
+  'Only if it is not the same amount, for example 110 back for 100. Leave empty otherwise.':
+    'Tylko jeśli to nie ta sama kwota, na przykład 110 zwrotu za 100. W przeciwnym razie zostaw puste.',
+  'Other options': 'Inne opcje',
+  'Other places': 'Inne miejsca',
+  'Shows where the money in this category went': 'Pokazuje, gdzie poszły pieniądze z tej kategorii',
+  'To get back': 'Do odzyskania',
+  'To pay back': 'Do oddania',
+  '{amount} less than you borrowed': 'O {amount} mniej, niż pożyczyłeś od kogoś',
+  '{amount} less than you lent': 'O {amount} mniej, niż komuś pożyczyłeś',
+  '{amount} more than you borrowed': 'O {amount} więcej, niż pożyczyłeś od kogoś',
+  '{amount} more than you lent': 'O {amount} więcej, niż komuś pożyczyłeś',
 };
