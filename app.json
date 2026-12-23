@@ -50,6 +50,7 @@
         }
       ],
       "expo-sharing",
+      "./plugins/with-mlkit-ocr",
       [
         "expo-camera",
         {
