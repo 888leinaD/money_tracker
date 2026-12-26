@@ -1,0 +1,68 @@
+# Builds Bloceq for iPhone without signing it, as Bloceq.ipa under the run's Artifacts.
+# Sideloadly on Windows signs it with a free Apple ID and installs it. Apple lets such an
+# install run for 7 days; installing the same way again keeps the data.
+#
+# Runs on version tags (v0.16 ...), from the Actions tab (Run workflow), and when this file changes.
+name: iPhone build (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['.github/workflows/ios-unsigned.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    # Expo SDK 58 needs Xcode 26.4 or later; this image's default is newer.
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios --clean
+        env:
+          CI: '1'
+
+      - name: Build without signing
+        run: |
+          xcodebuild -version
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+          xcodebuild -quiet \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+      - name: Pack Bloceq.ipa
+        run: |
+          mkdir -p out/Payload
+          cp -R "build/Build/Products/Release-iphoneos/$SCHEME.app" out/Payload/
+          cd out && zip -qry Bloceq.ipa Payload
+          ls -la Bloceq.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bloceq-ios-${{ github.ref_name }}-${{ github.run_number }}
+          path: out/Bloceq.ipa
+          retention-days: 30
