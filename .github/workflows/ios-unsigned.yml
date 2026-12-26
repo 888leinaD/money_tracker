@@ -21,8 +21,9 @@ concurrency:
 
 jobs:
   ios:
-    # Expo SDK 58 needs Xcode 26.4 or later; this image's default is newer.
-    runs-on: macos-26
+    # Expo SDK 58 needs Xcode 26.4 or later; this image's default is newer. Intel, because the
+    # Apple-silicon machines (macos-26) were too busy to take the first run at all.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
