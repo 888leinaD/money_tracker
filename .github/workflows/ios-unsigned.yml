@@ -21,10 +21,15 @@ concurrency:
 
 jobs:
   ios:
-    # Expo SDK 58 needs Xcode 26.4 or later; this image's default is newer. Intel, because the
-    # Apple-silicon machines (macos-26) were too busy to take the first run at all.
-    runs-on: macos-26-intel
-    timeout-minutes: 60
+    # Expo SDK 58 needs Xcode 26.4 or later; these images' default is newer. Both Mac types run,
+    # because one may be too busy to start (Apple silicon) or drop off mid-build (Intel); either
+    # one's Bloceq.ipa will do.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -36,11 +41,20 @@ jobs:
       - run: npm ci
 
       - name: Generate the iOS project
-        run: npx expo prebuild --platform ios --clean
+        timeout-minutes: 10
+        run: npx expo prebuild --platform ios --clean --no-install 2>&1 | tee prebuild.log
+        env:
+          CI: '1'
+
+      - name: Install pods
+        timeout-minutes: 30
+        working-directory: ios
+        run: pod install 2>&1 | tee ../pods.log
         env:
           CI: '1'
 
       - name: Build without signing
+        timeout-minutes: 60
         run: |
           xcodebuild -version
           WORKSPACE=$(ls -d ios/*.xcworkspace | head -1)
@@ -53,7 +67,8 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee build.log
 
       - name: Pack Bloceq.ipa
         run: |
@@ -64,6 +79,21 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: bloceq-ios-${{ github.ref_name }}-${{ github.run_number }}
+          name: bloceq-ios-${{ github.ref_name }}-${{ github.run_number }}-${{ matrix.os }}
           path: out/Bloceq.ipa
           retention-days: 30
+
+      # Run logs need a GitHub login to read, but annotations don't: put the end of each log
+      # into one, so a failure can be read from the public API.
+      - name: Show the end of the logs
+        if: failure() || cancelled()
+        run: |
+          note() {
+            tr -d '\r' | sed 's/%/%25/g' | awk -v t="$1" '
+              { msg = msg $0 "%0A" } END { if (msg != "") print "::error title=" t "::" msg }'
+          }
+          for f in prebuild.log pods.log build.log; do
+            [ -f "$f" ] && tail -n 40 "$f" | note "$f"
+          done
+          [ -f build.log ] && grep -m 20 'error:' build.log | note "build.log errors"
+          true
